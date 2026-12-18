@@ -191,6 +191,33 @@ const normalizeListItems = (items: Array<ListItem | TypstChild>): ListItem[] =>
   );
 
 /**
+ * Formats a bullet or numbered list into Typst markup with optional `#set` rules.
+ */
+const formatListTypst = (
+  items: ListItem[],
+  options: IListOptions,
+  markerPrefix: "-" | "+",
+  setCommand: "list" | "enum",
+  extraArgs: Array<[string, string | undefined]>,
+): string => {
+  const args = formatNamedArgs([
+    ["tight", options.tight !== undefined ? String(options.tight) : undefined],
+    [
+      "spacing",
+      options.spacing !== undefined ? formatLength(options.spacing) : undefined,
+    ],
+    [
+      "indent",
+      options.indent !== undefined ? formatLength(options.indent) : undefined,
+    ],
+    ...extraArgs,
+  ]);
+  const body = items.map((item) => `${markerPrefix} ${item.toTypst()}`).join("\n");
+  if (!args) return body;
+  return `#[#set ${setCommand}(${args});\n${body}\n]`;
+};
+
+/**
  * Unordered bullet list.
  */
 export class BulletList implements ITypstNode {
@@ -205,20 +232,12 @@ export class BulletList implements ITypstNode {
   }
 
   toTypst(): string {
-    const o = this.options;
-    const args = formatNamedArgs([
-      ["tight", o.tight !== undefined ? String(o.tight) : undefined],
+    return formatListTypst(this.items, this.options, "-", "list", [
       [
-        "spacing",
-        o.spacing !== undefined ? formatLength(o.spacing) : undefined,
+        "marker",
+        this.options.marker !== undefined ? `[${this.options.marker}]` : undefined,
       ],
-      ["indent", o.indent !== undefined ? formatLength(o.indent) : undefined],
-      ["marker", o.marker !== undefined ? `[${o.marker}]` : undefined],
     ]);
-
-    const body = this.items.map((item) => `- ${item.toTypst()}`).join("\n");
-    if (!args) return body;
-    return `#[#set list(${args});\n${body}\n]`;
   }
 }
 
@@ -247,24 +266,18 @@ export class NumberedList implements ITypstNode {
   }
 
   toTypst(): string {
-    const o = this.options;
-    const args = formatNamedArgs([
-      ["tight", o.tight !== undefined ? String(o.tight) : undefined],
+    return formatListTypst(this.items, this.options, "+", "enum", [
       [
-        "spacing",
-        o.spacing !== undefined ? formatLength(o.spacing) : undefined,
+        "start",
+        this.options.start !== undefined ? String(this.options.start) : undefined,
       ],
-      ["indent", o.indent !== undefined ? formatLength(o.indent) : undefined],
-      ["start", o.start !== undefined ? String(o.start) : undefined],
       [
         "numbering",
-        o.numbering !== undefined ? escapeTypstString(o.numbering) : undefined,
+        this.options.numbering !== undefined
+          ? escapeTypstString(this.options.numbering)
+          : undefined,
       ],
     ]);
-
-    const body = this.items.map((item) => `+ ${item.toTypst()}`).join("\n");
-    if (!args) return body;
-    return `#[#set enum(${args});\n${body}\n]`;
   }
 }
 

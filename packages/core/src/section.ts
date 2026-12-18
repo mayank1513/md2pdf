@@ -24,8 +24,119 @@ import { createTypstVisitor } from "./visitor";
 export const DEFAULT_SECTION_PROPS: ISectionProps = {
   paper: "a4",
   orientation: "portrait",
-  margin: "2.5cm",
+  margin: "2.54cm",
   columns: 1,
+};
+
+export interface HeaderFooterMarkdownOptions {
+  readonly default?: string;
+  readonly first?: string;
+  readonly even?: string;
+}
+
+export type HeaderMarkdown = string | HeaderFooterMarkdownOptions;
+export type FooterMarkdown = string | HeaderFooterMarkdownOptions;
+
+export interface RemarkSectionProps extends ISectionProps {
+  headerMarkdown?: HeaderMarkdown;
+  footerMarkdown?: FooterMarkdown;
+}
+
+/**
+ * Parses markdown header or footer options into MDAST `Root` structures.
+ */
+const parseMarkdownToHeaderFooterAst = (
+  parser: ((md: string) => Root) | undefined,
+  input: unknown,
+): ISectionProps["headerAst"] => {
+  if (input === false) return false;
+  if (!input || !parser) return undefined;
+  if (typeof input === "string") {
+    return parser(input);
+  }
+  if (typeof input === "object" && input !== null) {
+    const obj = input as Record<string, unknown>;
+    return {
+      default:
+        typeof obj["default"] === "string"
+          ? parser(obj["default"])
+          : undefined,
+      first:
+        typeof obj["first"] === "string" ? parser(obj["first"]) : undefined,
+      even: typeof obj["even"] === "string" ? parser(obj["even"]) : undefined,
+    };
+  }
+  return undefined;
+};
+
+/**
+ * Resolves `headerAst` and `footerAst` for remark PDF compilers from caller
+ * `headerMarkdown`/`footerMarkdown` or YAML/TOML frontmatter `header`/`footer`.
+ */
+export const resolveRemarkSectionProps = (
+  node: Root,
+  sectionProps: RemarkSectionProps,
+  parseFn: ((md: string) => Root) | undefined,
+  parseFrontmatterFn: (
+    value: string,
+    format: "yaml" | "toml",
+  ) => Record<string, unknown>,
+): Omit<RemarkSectionProps, "headerMarkdown" | "footerMarkdown"> => {
+  let frontmatterHeader: unknown;
+  let frontmatterFooter: unknown;
+  const needsHeader =
+    sectionProps.headerAst === undefined &&
+    sectionProps.headerMarkdown === undefined;
+  const needsFooter =
+    sectionProps.footerAst === undefined &&
+    sectionProps.footerMarkdown === undefined;
+
+  if (needsHeader || needsFooter) {
+    const rawFirst = node.children?.[0];
+    const firstNode =
+      (rawFirst as { type?: string })?.type === "section"
+        ? (rawFirst as { children?: Root["children"] })?.children?.[0]
+        : rawFirst;
+    if (
+      firstNode &&
+      (firstNode.type === "yaml" || (firstNode.type as string) === "toml") &&
+      typeof (firstNode as { value?: unknown }).value === "string"
+    ) {
+      const parsed = parseFrontmatterFn(
+        (firstNode as { value: string }).value,
+        firstNode.type as "yaml" | "toml",
+      );
+      frontmatterHeader = parsed["header"];
+      frontmatterFooter = parsed["footer"];
+    }
+  }
+
+  const headerAst =
+    sectionProps.headerAst !== undefined
+      ? sectionProps.headerAst
+      : parseMarkdownToHeaderFooterAst(
+          parseFn,
+          sectionProps.headerMarkdown ?? frontmatterHeader,
+        );
+  const footerAst =
+    sectionProps.footerAst !== undefined
+      ? sectionProps.footerAst
+      : parseMarkdownToHeaderFooterAst(
+          parseFn,
+          sectionProps.footerMarkdown ?? frontmatterFooter,
+        );
+
+  const {
+    headerMarkdown: _,
+    footerMarkdown: __,
+    ...restSectionProps
+  } = sectionProps;
+
+  return {
+    ...restSectionProps,
+    headerAst,
+    footerAst,
+  };
 };
 
 /**

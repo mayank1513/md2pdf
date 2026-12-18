@@ -1305,7 +1305,7 @@ describe("@m2p/core", () => {
 
     const typst = await toTypst(ast);
     expect(typst).toContain(
-      'width: 1200pt, height: 800pt, flipped: true, margin: 2.5cm, fill: rgb("#f8fafc"), numbering: "1 / 1", header: none, footer: none',
+      'width: 1200pt, height: 800pt, flipped: true, margin: 2.54cm, fill: rgb("#f8fafc"), numbering: "1 / 1", header: none, footer: none',
     );
     expect(typst).toContain('#pagebreak(to: "odd")');
     expect(typst).toContain('paper: "us-letter"');

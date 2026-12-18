@@ -2,14 +2,26 @@ import { chartjsPlugin } from "@m2p/chartjs-node";
 import { codePlugin } from "@m2p/code";
 import {
   DEFAULT_SECTION_PROPS,
+  type FooterMarkdown,
+  type HeaderFooterMarkdownOptions,
+  type HeaderMarkdown,
   type IPdfProps,
   type IPlugin,
   type ISectionProps,
   type OutputType,
   type OutputTypeMap,
+  type RemarkSectionProps,
   type Root,
+  resolveRemarkSectionProps,
   toPdf,
 } from "@m2p/core";
+
+export type {
+  FooterMarkdown,
+  HeaderFooterMarkdownOptions,
+  HeaderMarkdown,
+  RemarkSectionProps,
+};
 import { emojiPlugin } from "@m2p/emoji";
 import { frontmatterPlugin, parseFrontmatter } from "@m2p/frontmatter";
 import { htmlPlugin } from "@m2p/html-node";
@@ -20,43 +32,6 @@ import { mermaidPlugin } from "@m2p/mermaid-node";
 import { tablePlugin } from "@m2p/table";
 import type { Plugin } from "unified";
 
-/**
- * Target-specific Markdown header or footer strings.
- */
-export interface HeaderFooterMarkdownOptions {
-  /** Default header or footer markdown applied to all pages unless overridden. */
-  readonly default?: string;
-  /** Header or footer markdown applied only to the first page of the section. */
-  readonly first?: string;
-  /** Header or footer markdown applied to even-numbered pages. */
-  readonly even?: string;
-}
-
-/**
- * Markdown header input: either a single Markdown string or per-page-target options.
- */
-export type HeaderMarkdown = string | HeaderFooterMarkdownOptions;
-
-/**
- * Markdown footer input: either a single Markdown string or per-page-target options.
- */
-export type FooterMarkdown = string | HeaderFooterMarkdownOptions;
-
-/**
- * Section-level properties extending `@m2p/core`'s `ISectionProps` with
- * Markdown header/footer convenience fields parsed via Unified's `this.parse`.
- */
-export interface RemarkSectionProps extends ISectionProps {
-  /** Markdown source (or `{ default, first, even }` map) parsed into `headerAst`. */
-  headerMarkdown?: HeaderMarkdown;
-  /** Markdown source (or `{ default, first, even }` map) parsed into `footerAst`. */
-  footerMarkdown?: FooterMarkdown;
-}
-
-/**
- * Plugin configuration map for `@m2p/remark-pdf-node`.
- * Pass an options object to configure a built-in plugin, or `false` to disable it.
- */
 export interface Mdast2PdfNodePluginProps {
   /** Configuration for `@m2p/frontmatter`, or `false` to disable. */
   frontmatter?: Parameters<typeof frontmatterPlugin>[0] | false;
@@ -85,32 +60,6 @@ export interface Mdast2PdfNodePluginProps {
 /**
  * Parses Markdown header or footer options into MDAST `Root` structures.
  */
-const parseMarkdownToAst = (
-  parser: (md: string) => Root,
-  input: unknown,
-): ISectionProps["headerAst"] => {
-  if (!input) return undefined;
-  if (typeof input === "string") {
-    return parser(input);
-  }
-  if (typeof input === "object" && input !== null) {
-    const obj = input as Record<string, unknown>;
-    const defaultAst =
-      typeof obj["default"] === "string" ? parser(obj["default"]) : undefined;
-    const firstAst =
-      typeof obj["first"] === "string" ? parser(obj["first"]) : undefined;
-    const evenAst =
-      typeof obj["even"] === "string" ? parser(obj["even"]) : undefined;
-    if (!defaultAst && !firstAst && !evenAst) return undefined;
-    return {
-      ...(defaultAst ? { default: defaultAst } : {}),
-      ...(firstAst ? { first: firstAst } : {}),
-      ...(evenAst ? { even: evenAst } : {}),
-    };
-  }
-  return undefined;
-};
-
 /**
  * Unified compiler plugin to convert MDAST trees to PDF on Node.js via `@m2p/core`
  * and Typst WebAssembly.
@@ -176,59 +125,17 @@ export const remarkPdf: Plugin<
       }
     }
 
-    let frontmatterHeader: unknown;
-    let frontmatterFooter: unknown;
-    const needsHeader =
-      sectionProps.headerAst === undefined &&
-      sectionProps.headerMarkdown === undefined;
-    const needsFooter =
-      sectionProps.footerAst === undefined &&
-      sectionProps.footerMarkdown === undefined;
-
-    if (needsHeader || needsFooter) {
-      const firstNode = node.children?.[0];
-      if (
-        firstNode &&
-        (firstNode.type === "yaml" || (firstNode.type as string) === "toml") &&
-        typeof (firstNode as { value?: unknown }).value === "string"
-      ) {
-        const parsed = parseFrontmatter(
-          (firstNode as { value: string }).value,
-          firstNode.type,
-        );
-        frontmatterHeader = parsed["header"];
-        frontmatterFooter = parsed["footer"];
-      }
-    }
-
-    const parseFn = (md: string) => this.parse(md) as Root;
-    const headerAst =
-      sectionProps.headerAst !== undefined
-        ? sectionProps.headerAst
-        : parseMarkdownToAst(
-            parseFn,
-            sectionProps.headerMarkdown ?? frontmatterHeader,
-          );
-    const footerAst =
-      sectionProps.footerAst !== undefined
-        ? sectionProps.footerAst
-        : parseMarkdownToAst(
-            parseFn,
-            sectionProps.footerMarkdown ?? frontmatterFooter,
-          );
-
-    const {
-      headerMarkdown: _headerMarkdown,
-      footerMarkdown: _footerMarkdown,
-      plugins: sectionPlugins,
-      ...restSectionProps
-    } = sectionProps;
+    const { plugins: sectionPlugins, ...restSectionProps } =
+      resolveRemarkSectionProps(
+        node,
+        sectionProps,
+        (md: string) => this.parse(md) as Root,
+        parseFrontmatter,
+      );
 
     const finalSectionProps: ISectionProps = {
       ...DEFAULT_SECTION_PROPS,
       ...restSectionProps,
-      headerAst,
-      footerAst,
       plugins: [...defaultPlugins, ...(sectionPlugins ?? []), ...userPlugins],
     };
 

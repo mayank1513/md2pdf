@@ -59,16 +59,16 @@ const buildDocumentPrelude = (pdfProps: IPdfProps): string => {
 
   // 2. Typography, line-height & spacing settings (aligned with md2docx defaults)
   const typo = pdfProps.typography;
-  const resolvedFontSize = pdfProps.font?.size ?? typo?.fontSize ?? "10.5pt";
+  const resolvedFontSize = pdfProps.font?.size ?? typo?.fontSize ?? "12pt";
   const fontFam = pdfProps.font?.family
     ? `font: "${pdfProps.font.family}", `
     : "";
   prelude += `#set text(${fontFam}size: ${resolvedFontSize}, fill: rgb("#1e293b"))\n`;
 
-  const lineHeight = typo?.lineHeight ?? "0.8em";
-  const paragraphSpacing = typo?.paragraphSpacing ?? "1.2em";
-  const headingAbove = typo?.headingAbove ?? "1.5em";
-  const headingBelow = typo?.headingBelow ?? "0.7em";
+  const lineHeight = typo?.lineHeight ?? "0.65em";
+  const paragraphSpacing = typo?.paragraphSpacing ?? "1em";
+  const headingAbove = typo?.headingAbove ?? "1.45em";
+  const headingBelow = typo?.headingBelow ?? "0.5em";
   const listSpacing = typo?.listSpacing ?? "0.65em";
 
   prelude += `#set par(leading: ${lineHeight}, spacing: ${paragraphSpacing})\n`;

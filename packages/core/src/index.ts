@@ -37,6 +37,11 @@ export {
   buildSectionPageDirectives,
   compileHeaderAst,
   compileHeaderTypst,
+  type FooterMarkdown,
+  type HeaderFooterMarkdownOptions,
+  type HeaderMarkdown,
+  type RemarkSectionProps,
+  resolveRemarkSectionProps,
 } from "./section";
 export * from "./types";
 export { renderExtendedInlineText } from "./visitor";

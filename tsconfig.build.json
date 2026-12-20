@@ -39,6 +39,10 @@
         "./packages/mermaid-node/src",
         "./packages/mermaid-node/dist"
       ],
+      "@m2p/mermaid-pele": [
+        "./packages/mermaid-pele/src",
+        "./packages/mermaid-pele/dist"
+      ],
       "@m2p/remark-pdf": [
         "./packages/remark-pdf/src",
         "./packages/remark-pdf/dist"

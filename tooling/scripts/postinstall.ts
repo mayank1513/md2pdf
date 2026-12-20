@@ -240,7 +240,11 @@ const main = async () => {
       updateVSCodeScopes(scopes),
       updateCommitlint(scopes),
       updateTsPaths(libPackages),
-      execFileAsync("pnpm", ["biome", "migrate", "--write"]),
+      execFileAsync(
+        process.platform === "win32" ? "pnpm.cmd" : "pnpm",
+        ["biome", "migrate", "--write"],
+        { shell: process.platform === "win32" },
+      ),
     ]);
 
     console.info("✅ Workspace sync complete");

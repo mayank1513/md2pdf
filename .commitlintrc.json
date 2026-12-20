@@ -24,6 +24,7 @@
         "@m2p/md2pdf",
         "@m2p/mermaid",
         "@m2p/mermaid-node",
+        "@m2p/mermaid-pele",
         "@m2p/remark-pdf",
         "@m2p/remark-pdf-node",
         "@m2p/remark-section",

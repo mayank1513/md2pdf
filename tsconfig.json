@@ -61,6 +61,10 @@
         "./packages/mermaid-node/src",
         "./packages/mermaid-node/dist"
       ],
+      "@m2p/mermaid-pele": [
+        "./packages/mermaid-pele/src",
+        "./packages/mermaid-pele/dist"
+      ],
       "@m2p/remark-pdf": [
         "./packages/remark-pdf/src",
         "./packages/remark-pdf/dist"
@@ -76,10 +80,7 @@
       "@m2p/table": ["./packages/table/src", "./packages/table/dist"],
       "@m2p/tiptap": ["./packages/tiptap/src", "./packages/tiptap/dist"],
       "mdast2pdf": ["./packages/mdast2pdf/src", "./packages/mdast2pdf/dist"],
-      "typst-dsl": [
-        "./packages/typst-dsl/src/index.ts",
-        "./packages/typst-dsl/dist"
-      ]
+      "typst-dsl": ["./packages/typst-dsl/src", "./packages/typst-dsl/dist"]
     }
   },
   "include": ["**/*.ts", "**/*.tsx", "**/*.d.ts", "vitest.config.ts"],

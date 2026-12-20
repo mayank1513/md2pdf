@@ -1,10 +1,10 @@
 ---
 
-title: "Markdown to PDF Syntax Showcase"
-description: "A comprehensive reference document demonstrating all Markdown, Math, Mermaid diagrams, images, and extended MDAST syntax compiled to publication-grade PDF via md2pdf and Typst WebAssembly."
+title: "Markdown Syntax Showcase"
+description: "A comprehensive reference document demonstrating all Markdown and extended MDAST syntax supported by md2pdf."
 author: "Mayank Kumar Chaudhari"
-date: "2026-12-08"
-header: "**md2pdf** — Publication-Grade Markdown to PDF"
+date: "2026-12-18"
+header: "![md2pdf](https://raw.githubusercontent.com/md2pdf/md2pdf/main/apps/web/public/logo.png)\t**md2pdf** — Publication-Grade Markdown to PDF"
 footer: "with 💖 by [Mayank Kumar Chaudhari](https://mayankchaudhari.com) • Page %page% of %pages%"
 categories: [Markdown, PDF, Typst, Syntax, Reference]
 tags: [md2pdf, mdast, typst, wasm, unified, remark]
@@ -12,64 +12,11 @@ tags: [md2pdf, mdast, typst, wasm, unified, remark]
 
 # Markdown Syntax Showcase
 
-A comprehensive living document showcasing standard Markdown, GitHub Flavored Markdown (GFM), math, diagrams, tables, and HTML extensions converted into PDF.
+A comprehensive living document showcasing standard Markdown, GitHub Flavored Markdown (GFM), math, diagrams, tables, and HTML extensions converted into DOCX.
 
 ## Table of Contents
 
-- [1. Basic Elements](#1-basic-elements)
-  - [Headings](#headings)
-  - [Text Formatting](#text-formatting)
-  - [Blockquotes](#blockquotes)
-  - [Horizontal Rules](#horizontal-rules)
-- [2. Lists](#2-lists)
-  - [Unordered Lists](#unordered-lists)
-  - [Ordered Lists](#ordered-lists)
-  - [Nested Lists](#nested-lists)
-  - [Mixed Lists](#mixed-lists)
-  - [Complex Hierarchies](#complex-hierarchies)
-- [3. Code Blocks](#3-code-blocks)
-  - [JavaScript / TypeScript](#javascript--typescript)
-  - [Python](#python)
-  - [JSON](#json)
-- [4. Tables](#4-tables)
-  - [Standard GFM Table](#standard-gfm-table)
-  - [Column Alignments](#column-alignments)
-  - [Multi-line and Formatted Cells](#multi-line-and-formatted-cells)
-  - [Nested HTML Tables](#nested-html-tables)
-- [5. Links and Images](#5-links-and-images)
-  - [Hyperlinks](#hyperlinks)
-  - [Reference Links](#reference-links)
-  - [Images (SVG, PNG, Data URLs)](#images)
-  - [HTML Images with Styling](#html-images-with-styling)
-- [6. Task Lists (GFM)](#6-task-lists-gfm)
-- [7. Footnotes](#7-footnotes)
-- [8. Emojis (GFM)](#8-emojis-gfm)
-- [9. Math Equations (KaTeX / LaTeX)](#9-math-equations-katex--latex)
-  - [Inline Math](#inline-math)
-  - [Display Equations](#display-equations)
-  - [Matrices and Alignments](#matrices-and-alignments)
-- [10. Diagrams (Mermaid)](#10-diagrams-mermaid)
-  - [Flowcharts](#flowcharts)
-  - [Sequence Diagrams](#sequence-diagrams)
-  - [Class Diagrams](#class-diagrams)
-  - [State Diagrams](#state-diagrams)
-  - [Gantt Charts](#gantt-charts)
-  - [Pie Charts](#pie-charts)
-  - [Git Graphs](#git-graphs)
-  - [Mindmaps](#mindmaps)
-  - [Quadrant Charts](#quadrant-charts)
-  - [Auto-Fixable Flowchart](#auto-fixable-flowchart)
-  - [Failing Diagram Fallback](#failing-diagram-fallback)
-- [11. Definition Lists](#11-definition-lists)
-- [12. Admonitions & Callouts](#12-admonitions--callouts)
-- [13. HTML Elements](#13-html-elements)
-  - [Inline Formatting & Badges](#inline-formatting--badges)
-  - [Embedded HTML Components](#embedded-html-components)
-- [16. Charts (Chart.js)](#16-charts-chartjs)
-  - [Quarterly Revenue Bar Chart (JSON)](#quarterly-revenue-bar-chart-json)
-  - [Latency & Throughput Trend (TOML)](#latency--throughput-trend-toml)
-  - [Runtime Resource Breakdown (Doughnut)](#runtime-resource-breakdown-doughnut)
-  - [12-Month Regional Revenue (Dense Auto-Layout Candidate)](#12-month-regional-revenue-dense-auto-layout-candidate)
+<!-- toc -->
 
 ---
 
@@ -243,7 +190,7 @@ export const createDistributedEnterpriseDocumentPipelineConfig = (
   workspaceId,
   environment,
   concurrencyLimit,
-  telemetryEndpoint: "https://telemetry.md2docx.example.com/v2/ingest/events",
+  telemetryEndpoint: "https://telemetry.md2docx.example.com/v2/ingest/events/and/something/very/very/long/here",
   retryPolicy: { maxAttempts: 5, backoffMs: 250 },
 });
 ```
@@ -650,6 +597,59 @@ graph TD
     Decision -->|Error: 401| Login[Login Page]
 ```
 
+### Built-in Diagram Themes (`PELE_THEMES`)
+
+Per-block `theme=...` fence metadata works across `@m2d/mermaid-pele` (`default`, `light`, `dark`, `forest`, `neutral`, `ocean`, `dracula`), `@m2d/mermaid`, and `@m2d/mermaid-node`:
+
+#### `theme=default`
+
+```mermaid theme=default
+flowchart LR
+    MD[Markdown] --> AST[MDAST] --> DOCX[DOCX]
+```
+
+#### `theme=light`
+
+```mermaid theme=light
+flowchart LR
+    MD[Markdown] --> AST[MDAST] --> DOCX[DOCX]
+```
+
+#### `theme=dark`
+
+```mermaid theme=dark
+flowchart LR
+    MD[Markdown] --> AST[MDAST] --> DOCX[DOCX]
+```
+
+#### `theme=forest`
+
+```mermaid theme=forest
+flowchart LR
+    MD[Markdown] --> AST[MDAST] --> DOCX[DOCX]
+```
+
+#### `theme=neutral`
+
+```mermaid theme=neutral
+flowchart LR
+    MD[Markdown] --> AST[MDAST] --> DOCX[DOCX]
+```
+
+#### `theme=ocean`
+
+```mermaid theme=ocean
+flowchart LR
+    MD[Markdown] --> AST[MDAST] --> DOCX[DOCX]
+```
+
+#### `theme=dracula`
+
+```mermaid theme=dracula
+flowchart LR
+    MD[Markdown] --> AST[MDAST] --> DOCX[DOCX]
+```
+
 ### Failing Diagram Fallback
 
 Diagram with unrecoverable invalid syntax demonstrating the default `mermaidFallback: "code"` fallback (renders original diagram source in monospace):
@@ -659,6 +659,52 @@ graph TD
     A[Start] --> !!! INVALID SYNTAX -- broken tokens ???
     B <<<--->>> C
 ```
+
+### 10.7 Chart.js Data Visualizations (`@m2d/chartjs`)
+
+#### Standard TOML Chart
+
+Standard TOML bar chart rendered to high-DPI PNG:
+
+```chartjs-toml
+type = "bar"
+
+[data]
+labels = ["Q1", "Q2", "Q3", "Q4"]
+
+[[data.datasets]]
+label = "Revenue ($K)"
+data = [120, 185, 240, 310]
+backgroundColor = "#2563eb"
+
+[options.plugins.title]
+display = true
+text = "Quarterly Revenue Growth"
+```
+
+#### Dense 12-Month Grouped Bar Chart
+
+Triggers landscape auto-rotation under `"fit"`:
+
+```chartjs
+{
+  "type": "bar",
+  "data": {
+    "labels": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+    "datasets": [
+      { "label": "North America", "data": [42000, 45000, 48000, 51000, 54000, 59000, 62000, 64000, 68000, 72000, 76000, 82000], "backgroundColor": "#2563eb" },
+      { "label": "Europe", "data": [28000, 31000, 33000, 35000, 38000, 41000, 43000, 44000, 47000, 51000, 54000, 58000], "backgroundColor": "#16a34a" },
+      { "label": "APAC", "data": [19000, 21000, 24000, 26000, 29000, 32000, 35000, 37000, 40000, 44000, 48000, 53000], "backgroundColor": "#ea580c" }
+    ]
+  },
+  "options": {
+    "plugins": { "title": { "display": true, "text": "Regional Monthly Revenue" } },
+    "scales": { "y": { "ticks": { "callback": "currency" } } }
+  }
+}
+```
+
+> Note: Dense charts (`>= 12` categories or `>= 24` grouped bars) automatically boost render width to `1100px` and rotate to landscape while keeping their heading and caption together.
 
 ---
 
@@ -742,16 +788,16 @@ You can use raw HTML tags such as:
     width: 100%;
   }
   th, td {
-    border: 1px solid red;
+    border: 1px solid #94a3b8;
     padding: 8px;
     text-align: left;
   }
   th {
-    background-color: #f2f2f2;
+    background-color: #f1f5f9;
   }
 </style>
 
-The `<style>` block above is automatically parsed by `@m2d/html` and `@m2d/html-node`, customizing table borders, cell padding, and header shading (`#f2f2f2`) across the document.
+The `<style>` block above is automatically parsed by `@m2d/html` and `@m2d/html-node`, customizing table borders (`#94a3b8`), cell padding, and header shading (`#f1f5f9`) across the document.
 
 ---
 

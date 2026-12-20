@@ -307,6 +307,9 @@ importers:
       '@m2p/mermaid':
         specifier: workspace:*
         version: link:../../packages/mermaid
+      '@m2p/mermaid-pele':
+        specifier: workspace:*
+        version: link:../../packages/mermaid-pele
       '@m2p/remark-pdf':
         specifier: workspace:*
         version: link:../../packages/remark-pdf
@@ -1026,6 +1029,34 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.4)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
 
+  packages/mermaid-pele:
+    dependencies:
+      '@m2d/cache':
+        specifier: ^2.0.0
+        version: 2.0.0
+      '@m2p/core':
+        specifier: workspace:*
+        version: link:../core
+      pele:
+        specifier: ^1.13.0
+        version: 1.13.0
+    devDependencies:
+      '@types/mdast':
+        specifier: ^4.0.4
+        version: 4.0.4
+      '@types/node':
+        specifier: latest
+        version: 26.6.12
+      tsup:
+        specifier: latest
+        version: 9.0.0(jiti@2.7.0)(postcss@8.5.35)(tsx@4.23.16)(typescript@6.0.3)(yaml@2.9.1)
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.4)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
+
   packages/remark-pdf:
     dependencies:
       '@m2p/chartjs':
@@ -1058,6 +1089,9 @@ importers:
       '@m2p/mermaid':
         specifier: workspace:*
         version: link:../mermaid
+      '@m2p/mermaid-pele':
+        specifier: workspace:*
+        version: link:../mermaid-pele
       '@m2p/table':
         specifier: workspace:*
         version: link:../table
@@ -1131,6 +1165,9 @@ importers:
       '@m2p/mermaid-node':
         specifier: workspace:*
         version: link:../mermaid-node
+      '@m2p/mermaid-pele':
+        specifier: workspace:*
+        version: link:../mermaid-pele
       '@m2p/table':
         specifier: workspace:*
         version: link:../table
@@ -5007,6 +5044,10 @@ packages:
 
   pathe@2.0.3:
     resolution: {integrity: sha512-WUjGcAqP1gQacoQe+OBJsFA7Ld4DyXuUIjZ5cc75cLHvJ7dtNsTugphxIADwspS+AraAUePCKrSVtPLFj/F88w==}
+
+  pele@1.13.0:
+    resolution: {integrity: sha512-Ie8UKY9x00MsuR3jO6AzUwzK2Z6MIV3Tf4EDdITiuk8Uaz8K7g0R082WqsqNaSU8DdgkrRvZThzhit83mi/uiw==}
+    engines: {node: '>=20'}
 
   picocolors@1.1.1:
     resolution: {integrity: sha512-xceH2snhtb5M9liqDsmEw56le376mTZkEX/jEb/RxNFyegNul7eNslCXP9FDj/Lcu0X8KEyMceP2ntpaHrDEVA==}
@@ -9555,6 +9596,8 @@ snapshots:
       path-root-regex: 0.1.2
 
   pathe@2.0.3: {}
+
+  pele@1.13.0: {}
 
   picocolors@1.1.1: {}
 

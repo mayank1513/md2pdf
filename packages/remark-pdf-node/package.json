@@ -52,6 +52,7 @@
     "@m2p/list": "workspace:*",
     "@m2p/math": "workspace:*",
     "@m2p/mermaid-node": "workspace:*",
+    "@m2p/mermaid-pele": "workspace:*",
     "@m2p/table": "workspace:*"
   },
   "peerDependencies": {

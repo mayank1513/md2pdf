@@ -23,13 +23,14 @@ export type {
   HeaderMarkdown,
   RemarkSectionProps,
 };
+
 import { emojiPlugin } from "@m2p/emoji";
 import { frontmatterPlugin, parseFrontmatter } from "@m2p/frontmatter";
 import { htmlPlugin } from "@m2p/html";
 import { imagePlugin } from "@m2p/image";
 import { listPlugin } from "@m2p/list";
 import { mathPlugin } from "@m2p/math";
-import { mermaidPlugin } from "@m2p/mermaid";
+import { mermaidPelePlugin as mermaidPlugin } from "@m2p/mermaid-pele";
 import { tablePlugin } from "@m2p/table";
 import type { Plugin } from "unified";
 
@@ -151,12 +152,7 @@ export const remarkPdf: Plugin<
     const plugins = resolvePlugins(pluginProps);
 
     const { plugins: existingSectionPlugins, ...restSectionProps } =
-      resolveRemarkSectionProps(
-        node,
-        sectionProps,
-        parseFn,
-        parseFrontmatter,
-      );
+      resolveRemarkSectionProps(node, sectionProps, parseFn, parseFrontmatter);
 
     const finalSectionProps: ISectionProps = {
       ...restSectionProps,

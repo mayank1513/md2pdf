@@ -22,13 +22,14 @@ export type {
   HeaderMarkdown,
   RemarkSectionProps,
 };
+
 import { emojiPlugin } from "@m2p/emoji";
 import { frontmatterPlugin, parseFrontmatter } from "@m2p/frontmatter";
 import { htmlPlugin } from "@m2p/html-node";
 import { imagePlugin } from "@m2p/image-node";
 import { listPlugin } from "@m2p/list";
 import { mathPlugin } from "@m2p/math";
-import { mermaidPlugin } from "@m2p/mermaid-node";
+import { mermaidPelePlugin as mermaidPlugin } from "@m2p/mermaid-pele";
 import { tablePlugin } from "@m2p/table";
 import type { Plugin } from "unified";
 

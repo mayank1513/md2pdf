@@ -388,7 +388,7 @@ const renderDetailsElement = (
   if (summaryText) parts.push(`*${summaryText}*`);
   if (bodyText) parts.push(bodyText);
 
-  return `#block(stroke: 0.5pt + rgb("#cbd5e1"), radius: 4pt, inset: 10pt, width: 100%)[\n${parts.join("\n\n")}\n]\n\n`;
+  return `${parts.join("\n\n")}\n\n`;
 };
 
 /**

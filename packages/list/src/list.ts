@@ -17,10 +17,12 @@ export const DEFAULT_BULLET_MARKERS: readonly string[] = ["•", "◦", "▪"];
 /** Default Typst numbering pattern for ordered lists. */
 export const DEFAULT_ENUM_NUMBERING = "1.";
 
-/** Default Typst markup for GFM task list checkboxes. */
+/** Default Typst markup for GFM task list checkboxes (matched vector boxes). */
 export const DEFAULT_TASK_SYMBOLS: Required<ITaskSymbols> = {
-  checked: '#text(fill: rgb("#16a34a"))[☑]',
-  unchecked: "☐",
+  checked:
+    '#box(width: 0.92em, height: 0.92em, radius: 2pt, fill: rgb("#2563eb"), baseline: 1.5pt)[#align(center + horizon)[#text(fill: white, size: 0.72em, weight: "bold")[✓]]]',
+  unchecked:
+    '#box(width: 0.92em, height: 0.92em, radius: 2pt, stroke: 1pt + rgb("#64748b"), fill: white, baseline: 1.5pt)[]',
 };
 
 interface ResolvedListOptions {
@@ -149,7 +151,10 @@ const renderList = (
       args.push(`start: ${node.start}`);
     }
     const numbering = resolveAtDepth(options.enumNumbering, depth);
-    if (numbering) {
+    if (depth > 0 && options.enumNumbering === DEFAULT_ENUM_NUMBERING) {
+      args.push('numbering: "1.1."');
+      args.push("full: true");
+    } else if (numbering) {
       args.push(`numbering: ${escapeTypstString(numbering)}`);
     }
   } else if (isTaskList) {

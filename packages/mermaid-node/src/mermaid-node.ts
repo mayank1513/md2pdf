@@ -157,6 +157,17 @@ export const mermaidPlugin = (
   /** Pre-renders Mermaid diagrams into `svg` AST nodes for `@m2p/image`. */
   const preprocess = async (astInputs: IInputMDAST): Promise<void> => {
     const codeNodes = collectCodeNodesByLang(astInputs, MERMAID_LANG_RE);
+    const parentMap = new Map<unknown, { children: unknown[] }>();
+    const indexParents = (node: unknown) => {
+      if (!node || typeof node !== "object") return;
+      const container = node as { children?: unknown[] };
+      if (!Array.isArray(container.children)) return;
+      for (const child of container.children) {
+        parentMap.set(child, container as { children: unknown[] });
+        indexParents(child);
+      }
+    };
+    indexParents(astInputs);
 
     const limit = createConcurrencyLimiter(options.concurrency ?? 4);
     await Promise.all(
@@ -175,6 +186,21 @@ export const mermaidPlugin = (
               });
             } else if (options.fallbackMode === "empty") {
               Object.assign(node, { type: "paragraph", children: [] });
+            } else {
+              const parent = parentMap.get(node);
+              if (parent) {
+                const idx = parent.children.indexOf(node);
+                const alreadyHasBanner =
+                  idx > 0 &&
+                  (parent.children[idx - 1] as { type?: string })?.type ===
+                    "mermaidFallbackBanner";
+                if (idx !== -1 && !alreadyHasBanner) {
+                  parent.children.splice(idx, 0, {
+                    type: "mermaidFallbackBanner",
+                    value: "⚠ Mermaid Diagram Source (Render Fallback)",
+                  });
+                }
+              }
             }
           };
 
@@ -241,9 +267,18 @@ export const mermaidPlugin = (
     return typstSource;
   };
 
+  const block: IPlugin["block"] = (node) => {
+    if ((node as { type?: string }).type === "mermaidFallbackBanner") {
+      const value = (node as { value?: string }).value;
+      return `#block(sticky: true, below: 4pt)[#text(fill: rgb("#2F5496"), size: 10.5pt)[${value ?? "⚠ Mermaid Diagram Source (Render Fallback)"}]]\n\n`;
+    }
+    return undefined;
+  };
+
   return {
     name: "@m2p/mermaid-node",
     preprocess,
+    block,
     postprocess,
   };
 };

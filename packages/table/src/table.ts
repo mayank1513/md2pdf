@@ -323,10 +323,7 @@ const renderTypstTable = (
 
   const effectiveInset = shouldScale ? "(x: 3pt, y: 4pt)" : options.inset;
   const effectiveColumnWidths =
-    shouldScale &&
-    sectionOrientation !== "landscape" &&
-    !shouldRotate &&
-    options.columnWidths === "1fr"
+    shouldScale && options.columnWidths === "1fr"
       ? "auto"
       : options.columnWidths;
 

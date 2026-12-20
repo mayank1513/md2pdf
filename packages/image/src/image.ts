@@ -324,6 +324,9 @@ const formatTypstImageMarkup = (
   if (fit) args.push(`fit: "${fit}"`);
 
   const markup = `#image(${args.join(", ")})`;
+  if (isHeaderFooter) {
+    return `#box(baseline: 25%)[${markup}]`;
+  }
   return options.align ? `#align(${options.align})[${markup}]` : markup;
 };
 

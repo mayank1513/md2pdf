@@ -162,6 +162,15 @@ export const codePlugin: CodePluginFactory = (
     );
 
     const spacingPrefix = `if it.number > 1 { v(${resolvedLineSpacing}, weak: true) }; `;
+    const isDiff = rawLang.toLowerCase() === "diff";
+    const diffPrefix = isDiff
+      ? `let rowFill = if it.text.starts-with("+") { rgb("#dcfce7") } else if it.text.starts-with("-") { rgb("#fee2e2") } else { none }; `
+      : "";
+    const wrapRow = (expr: string): string =>
+      isDiff
+        ? `block(width: 100%, fill: rowFill, inset: (y: 1pt), ${expr})`
+        : expr;
+
     if (lineNumbers) {
       const start = Math.max(0, Math.floor(gutterStart));
       const maxLineNum = start + lineCount - 1;
@@ -169,13 +178,16 @@ export const codePlugin: CodePluginFactory = (
       const gutterWidth = `${Math.max(1.5, digits * 0.65 + 0.4).toFixed(2)}em`;
       const offset = start - 1;
       const lineNumExpr = offset === 0 ? "it.number" : `it.number + ${offset}`;
+      const dividerStroke = `0.5pt + ${borderColor ?? 'rgb("#e2e8f0")'}`;
+      const gridExpr = `grid(columns: (${gutterWidth}, 1fr), grid.cell(fill: ${headerBgColor}, inset: (right: 0.6em, y: 1pt), align(right, text(fill: ${gutterColor})[#(${lineNumExpr})])), grid.vline(stroke: ${dividerStroke}), grid.cell(inset: (left: 0.6em, y: 1pt), it.body))`;
 
       bodyDirectives.push(
-        `#show raw.line: it => { ${spacingPrefix}grid(columns: (${gutterWidth}, 1fr), column-gutter: 0.8em, align(right, text(fill: ${gutterColor})[#(${lineNumExpr})]), it.body) }`,
+        `#show raw.line: it => { ${spacingPrefix}${diffPrefix}${wrapRow(gridExpr)} }`,
       );
     } else {
+      const gridExpr = `grid(columns: (1fr,), it.body)`;
       bodyDirectives.push(
-        `#show raw.line: it => { ${spacingPrefix}grid(columns: (1fr,), it.body) }`,
+        `#show raw.line: it => { ${spacingPrefix}${diffPrefix}${wrapRow(gridExpr)} }`,
       );
     }
 

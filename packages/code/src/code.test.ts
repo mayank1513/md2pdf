@@ -1,6 +1,6 @@
 /** biome-ignore-all lint/suspicious/noExplicitAny: Use of any is ok for test files */
 
-import { toTypst } from "@m2p/core";
+import { toPdf, toTypst } from "@m2p/core";
 import type { Code, InlineCode, Paragraph, Root } from "mdast";
 import { describe, expect, test } from "vitest";
 import {
@@ -359,6 +359,44 @@ describe("@m2p/code", () => {
           {} as any,
         ),
       ).toContain("if it.number > 1 { v(0.5em, weak: true) }");
+    });
+
+    test("renders shaded gutter divider and diff full-row background highlights", async () => {
+      const plugin = codePlugin({ lineNumbers: true, languageBadge: true });
+      const diffTypst = plugin.block?.(
+        {
+          type: "code",
+          lang: "diff",
+          value: "+added line\n-removed line\n unchanged",
+        } as Code,
+        {} as any,
+      );
+      expect(diffTypst).toContain("grid.vline(stroke:");
+      expect(diffTypst).toContain('rgb("#dcfce7")');
+      expect(diffTypst).toContain('rgb("#fee2e2")');
+      expect(diffTypst).toContain("fill: rowFill");
+
+      const pdfBytes = await toPdf(
+        {
+          type: "root",
+          children: [
+            {
+              type: "code",
+              lang: "ts",
+              meta: "showLineNumbers",
+              value: "const x = 1;\nconst y = 2;",
+            } as Code,
+            {
+              type: "code",
+              lang: "diff",
+              value: "+added line\n-removed line\n unchanged",
+            } as Code,
+          ],
+        },
+        {},
+        { plugins: [plugin] },
+      );
+      expect(Buffer.from(pdfBytes.subarray(0, 4)).toString()).toBe("%PDF");
     });
   });
 });

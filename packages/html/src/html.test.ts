@@ -160,9 +160,7 @@ describe("@m2p/html", () => {
 
     const typst = await toTypst(ast, {}, { plugins: [plugin] });
 
-    expect(typst).toContain(
-      '#block(stroke: 0.5pt + rgb("#cbd5e1"), radius: 4pt, inset: 10pt, width: 100%)[\n*More Info*\n\nHidden details here.\n]\n\n',
-    );
+    expect(typst).toContain("*More Info*\n\nHidden details here.\n\n");
   });
 
   test("converts pre/code blocks with language class", async () => {

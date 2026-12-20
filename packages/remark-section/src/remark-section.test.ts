@@ -362,7 +362,8 @@ describe("remarkSection / remarkLayout", () => {
     expect(typst).toContain("flipped: true");
     expect(typst).toContain('fill: rgb("#f1f5f9")');
     expect(typst).toContain('numbering: "1 / 1"');
-    expect(typst).toContain("header: [Header *Text*]");
+    expect(typst).toContain("Header *Text*");
+    expect(typst).toContain('stroke: (bottom: 0.5pt + rgb("#e2e8f0"))');
     expect(typst).toContain("footer: none");
     expect(typst).toContain("#set page(columns: 2)");
 

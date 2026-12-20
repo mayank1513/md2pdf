@@ -99,8 +99,10 @@ describe("@m2p/list", () => {
     const typst = await toTypst(ast, {}, { plugins: [listPlugin()] });
 
     expect(typst).toContain("marker: [],");
-    expect(typst).toContain('[#text(fill: rgb("#16a34a"))[☑] Ship compiler],');
-    expect(typst).toContain("[☐ Write release notes],");
+    expect(typst).toContain('rgb("#2563eb")');
+    expect(typst).toContain("Ship compiler],");
+    expect(typst).toContain('rgb("#64748b")');
+    expect(typst).toContain("Write release notes],");
   });
 
   test("handles mixed task and regular items in an unordered list", async () => {
@@ -124,7 +126,8 @@ describe("@m2p/list", () => {
     const typst = await toTypst(ast, {}, { plugins: [listPlugin()] });
 
     expect(typst).toContain("marker: [],");
-    expect(typst).toContain('[#text(fill: rgb("#16a34a"))[☑] Task item],');
+    expect(typst).toContain('rgb("#2563eb")');
+    expect(typst).toContain("Task item],");
     expect(typst).toContain("[• Regular item],");
   });
 
@@ -151,8 +154,10 @@ describe("@m2p/list", () => {
 
     expect(typst).toContain("#enum(");
     expect(typst).toContain("start: 3,");
-    expect(typst).toContain('[#text(fill: rgb("#16a34a"))[☑] Done],');
-    expect(typst).toContain("[☐ Todo],");
+    expect(typst).toContain('rgb("#2563eb")');
+    expect(typst).toContain("Done],");
+    expect(typst).toContain('rgb("#64748b")');
+    expect(typst).toContain("Todo],");
   });
 
   test("renders nested lists with depth-based bulletMarker and enumNumbering", async () => {
@@ -364,8 +369,8 @@ describe("@m2p/list", () => {
     const typst = await toTypst(ast, {}, { plugins: [listPlugin()] });
 
     expect(typst).toContain("[•],");
-    expect(typst).toContain('[#text(fill: rgb("#16a34a"))[☑]],');
-    expect(typst).toContain("☐");
+    expect(typst).toContain('rgb("#2563eb")');
+    expect(typst).toContain('rgb("#64748b")');
     expect(typst).toContain("[Sub],");
   });
 

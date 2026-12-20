@@ -16,7 +16,7 @@ describe("mermaidPlugin (@m2p/mermaid-node)", () => {
     const plugin = mermaidPlugin();
     expect(plugin.name).toBe("@m2p/mermaid-node");
     expect(typeof plugin.preprocess).toBe("function");
-    expect(plugin.block).toBeUndefined();
+    expect(typeof plugin.block).toBe("function");
     expect(typeof plugin.postprocess).toBe("function");
     expect(mermaidNodePlugin).toBe(mermaidPlugin);
     expect(nodeMermaidPlugin).toBe(mermaidPlugin);
@@ -308,7 +308,8 @@ describe("mermaidPlugin (@m2p/mermaid-node)", () => {
     const codePlugin = mermaidPlugin({ fallbackMode: "code" });
     const astCode = mkBrokenAst();
     await codePlugin.preprocess?.(astCode, {} as any);
-    expect(astCode.children[0].type).toBe("code");
+    expect(astCode.children[0].type).toBe("mermaidFallbackBanner");
+    expect(astCode.children[1].type).toBe("code");
 
     // "empty" fallback drops the diagram content (empty paragraph)
     const emptyPlugin = mermaidPlugin({ fallbackMode: "empty" });

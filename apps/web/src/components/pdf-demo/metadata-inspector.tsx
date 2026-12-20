@@ -18,6 +18,7 @@ interface MetadataInspectorProps {
   markdown: string;
   coverPage: boolean;
   infoBox: boolean;
+  preferFrontmatter: boolean;
   paper: string;
   margin: string;
   orientation: "portrait" | "landscape";
@@ -32,8 +33,11 @@ interface MetadataInspectorProps {
   autoLayoutTables: boolean;
   autoOrientMermaid: boolean;
   headerFooterMode: HeaderFooterMode;
+  headerMarkdown: string;
+  footerMarkdown: string;
   onToggleCoverPage: () => void;
   onToggleInfoBox: () => void;
+  onTogglePreferFrontmatter: () => void;
   onChangePaper: (v: string) => void;
   onChangeMargin: (v: string) => void;
   onChangeOrientation: (v: "portrait" | "landscape") => void;
@@ -48,6 +52,8 @@ interface MetadataInspectorProps {
   onToggleAutoLayoutTables: (v: boolean) => void;
   onToggleAutoOrientMermaid: (v: boolean) => void;
   onChangeHeaderFooterMode: (v: HeaderFooterMode) => void;
+  onChangeHeaderMarkdown: (v: string) => void;
+  onChangeFooterMarkdown: (v: string) => void;
   onInsertFrontmatter: () => void;
 }
 
@@ -55,6 +61,7 @@ export const MetadataInspector = ({
   markdown,
   coverPage,
   infoBox,
+  preferFrontmatter,
   paper,
   margin,
   orientation,
@@ -69,8 +76,11 @@ export const MetadataInspector = ({
   autoLayoutTables,
   autoOrientMermaid,
   headerFooterMode,
+  headerMarkdown,
+  footerMarkdown,
   onToggleCoverPage,
   onToggleInfoBox,
+  onTogglePreferFrontmatter,
   onChangePaper,
   onChangeMargin,
   onChangeOrientation,
@@ -85,6 +95,8 @@ export const MetadataInspector = ({
   onToggleAutoLayoutTables,
   onToggleAutoOrientMermaid,
   onChangeHeaderFooterMode,
+  onChangeHeaderMarkdown,
+  onChangeFooterMarkdown,
   onInsertFrontmatter,
 }: MetadataInspectorProps) => {
   const metadata = useMemo(() => {
@@ -210,6 +222,29 @@ export const MetadataInspector = ({
             <option value="none">Header/Footer: Suppressed (false)</option>
           </select>
 
+          {(headerFooterMode === "ast" || headerFooterMode === "markdown") && (
+            <div className="col-span-full grid grid-cols-1 md:grid-cols-2 gap-2 pt-1">
+              <label className="flex flex-col gap-1 text-[11px] text-muted-foreground">
+                <span>Header Markdown (supports \t tab &amp; images)</span>
+                <input
+                  type="text"
+                  value={headerMarkdown}
+                  onChange={(e) => onChangeHeaderMarkdown(e.target.value)}
+                  className="bg-background border border-border rounded-md px-2 py-1 text-xs font-mono text-foreground"
+                />
+              </label>
+              <label className="flex flex-col gap-1 text-[11px] text-muted-foreground">
+                <span>Footer Markdown (supports %page% / %pages%)</span>
+                <input
+                  type="text"
+                  value={footerMarkdown}
+                  onChange={(e) => onChangeFooterMarkdown(e.target.value)}
+                  className="bg-background border border-border rounded-md px-2 py-1 text-xs font-mono text-foreground"
+                />
+              </label>
+            </div>
+          )}
+
           <select
             value={fontPreset}
             onChange={(e) => onChangeFontPreset(e.target.value as FontPreset)}
@@ -321,6 +356,18 @@ export const MetadataInspector = ({
               className="accent-primary"
             />
             <span>Frontmatter Info Box</span>
+          </label>
+          <label
+            className="inline-flex items-center gap-1.5 cursor-pointer"
+            title="When enabled, YAML/TOML frontmatter properties take precedence over demo layout/header options"
+          >
+            <input
+              type="checkbox"
+              checked={preferFrontmatter}
+              onChange={onTogglePreferFrontmatter}
+              className="accent-primary"
+            />
+            <span>Prefer Frontmatter</span>
           </label>
         </div>
       </div>

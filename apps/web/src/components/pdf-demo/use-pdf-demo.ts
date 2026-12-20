@@ -48,6 +48,10 @@ let cachedLogoBytes: Uint8Array | null = null;
 const PDF_LOGO_URL =
   "https://raw.githubusercontent.com/md2pdf/md2pdf/main/apps/web/public/logo.png";
 
+const DEFAULT_PDF_HEADER_MD = `![md2pdf](${PDF_LOGO_URL})\t**md2pdf** — Publication-Grade Markdown to PDF`;
+const DEFAULT_PDF_FOOTER_MD =
+  "with 💖 by [Mayank Kumar Chaudhari](https://mayankchaudhari.com)\tPage %page% of %pages%";
+
 const loadLogoBytes = async (): Promise<Uint8Array | null> => {
   if (cachedLogoBytes) return cachedLogoBytes;
   for (const url of ["/logo.png", PDF_LOGO_URL]) {
@@ -333,27 +337,30 @@ export const usePdfDemo = () => {
   >({ ...PRESET_PLUGINS.all });
 
   // Layout & Typography options
-  const [coverPage, setCoverPage] = useState(true);
+  const [coverPage, setCoverPage] = useState(false);
   const [infoBox, setInfoBox] = useState(true);
+  const [preferFrontmatter, setPreferFrontmatter] = useState(true);
   const [paper, setPaper] = useState("a4");
-  const [margin, setMargin] = useState("2.5cm");
+  const [margin, setMargin] = useState("2.54cm");
   const [orientation, setOrientation] = useState<"portrait" | "landscape">(
     "portrait",
   );
   const [columns, setColumns] = useState(1);
-  const [fontPreset, setFontPreset] = useState<FontPreset>("libertinus");
-  const [fontSize, setFontSize] = useState("10.5pt");
-  const [lineHeight, setLineHeight] = useState("0.8em");
-  const [paragraphSpacing, setParagraphSpacing] = useState("1.2em");
+  const [fontPreset, setFontPreset] = useState<FontPreset>("arial");
+  const [fontSize, setFontSize] = useState("12pt");
+  const [lineHeight, setLineHeight] = useState("0.65em");
+  const [paragraphSpacing, setParagraphSpacing] = useState("1em");
   const [headingSpacing, setHeadingSpacing] = useState<
     "compact" | "normal" | "generous"
   >("normal");
-  const [headingFill, setHeadingFill] = useState("#0f172a");
+  const [headingFill, setHeadingFill] = useState("#2F5496");
   const [listSpacing, setListSpacing] = useState("0.65em");
   const [autoLayoutTables, setAutoLayoutTables] = useState(true);
   const [autoOrientMermaid, setAutoOrientMermaid] = useState(true);
   const [headerFooterMode, setHeaderFooterMode] =
-    useState<HeaderFooterMode>("typst");
+    useState<HeaderFooterMode>("ast");
+  const [headerMarkdown, setHeaderMarkdown] = useState(DEFAULT_PDF_HEADER_MD);
+  const [footerMarkdown, setFooterMarkdown] = useState(DEFAULT_PDF_FOOTER_MD);
 
   // Cache state
   const [enableIdbCache, setEnableIdbCache] = useState(true);
@@ -539,22 +546,25 @@ export const usePdfDemo = () => {
     setEnabledPlugins({ ...PRESET_PLUGINS.all });
     setMathEngine("math");
     setMermaidFormat("png");
-    setCoverPage(true);
+    setCoverPage(false);
     setInfoBox(true);
+    setPreferFrontmatter(true);
     setPaper("a4");
-    setMargin("2.5cm");
+    setMargin("2.54cm");
     setOrientation("portrait");
     setColumns(1);
-    setFontPreset("libertinus");
-    setFontSize("10.5pt");
-    setLineHeight("0.8em");
-    setParagraphSpacing("1.2em");
+    setFontPreset("arial");
+    setFontSize("12pt");
+    setLineHeight("0.65em");
+    setParagraphSpacing("1em");
     setHeadingSpacing("normal");
-    setHeadingFill("#0f172a");
+    setHeadingFill("#2F5496");
     setListSpacing("0.65em");
     setAutoLayoutTables(true);
     setAutoOrientMermaid(true);
-    setHeaderFooterMode("typst");
+    setHeaderFooterMode("ast");
+    setHeaderMarkdown(DEFAULT_PDF_HEADER_MD);
+    setFooterMarkdown(DEFAULT_PDF_FOOTER_MD);
     setErrorMsg(null);
     setTiming(null);
     setTypstSource("");
@@ -652,7 +662,12 @@ export const usePdfDemo = () => {
         const useWasmMath = enabledPlugins.math && mathEngine === "math-wasm";
 
         const plugins = resolvePlugins({
-          frontmatter: enabledPlugins.frontmatter ? {} : false,
+          frontmatter: enabledPlugins.frontmatter
+            ? ({ coverPage, infoBox, preferFrontmatter } as Record<
+                string,
+                unknown
+              >)
+            : false,
           math: enabledPlugins.math && !useWasmMath ? {} : false,
           table: enabledPlugins.table
             ? ({
@@ -726,10 +741,10 @@ export const usePdfDemo = () => {
           headerFooterMode === "markdown"
         ) {
           headerFooterSectionProps.headerAst = processor.parse(
-            `![md2pdf](${PDF_LOGO_URL})\t**md2pdf** — Publication-Grade Markdown to PDF`,
+            headerMarkdown,
           ) as Root;
           headerFooterSectionProps.footerAst = processor.parse(
-            "with 💖 by [Mayank Kumar Chaudhari](https://mayankchaudhari.com)\tPage %page% of %pages%",
+            footerMarkdown,
           ) as Root;
         } else if (headerFooterMode === "none") {
           headerFooterSectionProps.headerTypst = false;
@@ -867,6 +882,11 @@ export const usePdfDemo = () => {
     enabledPlugins,
     pluginOptions,
     authToken,
+    coverPage,
+    infoBox,
+    preferFrontmatter,
+    headerMarkdown,
+    footerMarkdown,
   ]);
 
   const handleDownloadPdf = useCallback(() => {
@@ -937,6 +957,8 @@ export const usePdfDemo = () => {
     setCoverPage,
     infoBox,
     setInfoBox,
+    preferFrontmatter,
+    setPreferFrontmatter,
     paper,
     setPaper,
     margin,
@@ -965,6 +987,10 @@ export const usePdfDemo = () => {
     setAutoOrientMermaid,
     headerFooterMode,
     setHeaderFooterMode,
+    headerMarkdown,
+    setHeaderMarkdown,
+    footerMarkdown,
+    setFooterMarkdown,
     enableIdbCache,
     setEnableIdbCache,
     pluginOptions,

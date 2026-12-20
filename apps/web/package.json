@@ -17,6 +17,7 @@
     "@m2p/math-wasm": "workspace:*",
     "@m2p/md2pdf": "workspace:*",
     "@m2p/mermaid": "workspace:*",
+    "@m2p/mermaid-pele": "workspace:*",
     "@m2p/remark-pdf": "workspace:*",
     "@m2p/remark-pdf-node": "workspace:*",
     "@m2p/remark-section": "workspace:*",

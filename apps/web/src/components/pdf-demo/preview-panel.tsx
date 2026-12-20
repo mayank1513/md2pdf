@@ -30,6 +30,7 @@ interface PreviewPanelProps {
   activePluginCount: number;
   coverPage: boolean;
   infoBox: boolean;
+  preferFrontmatter: boolean;
   paper: string;
   margin: string;
   orientation: "portrait" | "landscape";
@@ -44,6 +45,8 @@ interface PreviewPanelProps {
   autoLayoutTables: boolean;
   autoOrientMermaid: boolean;
   headerFooterMode: HeaderFooterMode;
+  headerMarkdown: string;
+  footerMarkdown: string;
   typstSource: string;
   generatedCode: string;
   pdfUrl: string | null;
@@ -52,6 +55,7 @@ interface PreviewPanelProps {
   onChangeMarkdown: (md: string) => void;
   onToggleCoverPage: () => void;
   onToggleInfoBox: () => void;
+  onTogglePreferFrontmatter: () => void;
   onChangePaper: (v: string) => void;
   onChangeMargin: (v: string) => void;
   onChangeOrientation: (v: "portrait" | "landscape") => void;
@@ -66,6 +70,8 @@ interface PreviewPanelProps {
   onToggleAutoLayoutTables: (v: boolean) => void;
   onToggleAutoOrientMermaid: (v: boolean) => void;
   onChangeHeaderFooterMode: (v: HeaderFooterMode) => void;
+  onChangeHeaderMarkdown: (v: string) => void;
+  onChangeFooterMarkdown: (v: string) => void;
   onCompilePdf: () => void;
 }
 
@@ -77,6 +83,7 @@ export const PreviewPanel = ({
   activePluginCount,
   coverPage,
   infoBox,
+  preferFrontmatter,
   paper,
   margin,
   orientation,
@@ -91,6 +98,8 @@ export const PreviewPanel = ({
   autoLayoutTables,
   autoOrientMermaid,
   headerFooterMode,
+  headerMarkdown,
+  footerMarkdown,
   typstSource,
   generatedCode,
   pdfUrl,
@@ -99,6 +108,7 @@ export const PreviewPanel = ({
   onChangeMarkdown,
   onToggleCoverPage,
   onToggleInfoBox,
+  onTogglePreferFrontmatter,
   onChangePaper,
   onChangeMargin,
   onChangeOrientation,
@@ -113,6 +123,8 @@ export const PreviewPanel = ({
   onToggleAutoLayoutTables,
   onToggleAutoOrientMermaid,
   onChangeHeaderFooterMode,
+  onChangeHeaderMarkdown,
+  onChangeFooterMarkdown,
   onCompilePdf,
 }: PreviewPanelProps) => {
   const [copiedCode, setCopiedCode] = useState(false);
@@ -226,6 +238,7 @@ export const PreviewPanel = ({
           markdown={markdown}
           coverPage={coverPage}
           infoBox={infoBox}
+          preferFrontmatter={preferFrontmatter}
           paper={paper}
           margin={margin}
           orientation={orientation}
@@ -240,8 +253,11 @@ export const PreviewPanel = ({
           autoLayoutTables={autoLayoutTables}
           autoOrientMermaid={autoOrientMermaid}
           headerFooterMode={headerFooterMode}
+          headerMarkdown={headerMarkdown}
+          footerMarkdown={footerMarkdown}
           onToggleCoverPage={onToggleCoverPage}
           onToggleInfoBox={onToggleInfoBox}
+          onTogglePreferFrontmatter={onTogglePreferFrontmatter}
           onChangePaper={onChangePaper}
           onChangeMargin={onChangeMargin}
           onChangeOrientation={onChangeOrientation}
@@ -256,6 +272,8 @@ export const PreviewPanel = ({
           onToggleAutoLayoutTables={onToggleAutoLayoutTables}
           onToggleAutoOrientMermaid={onToggleAutoOrientMermaid}
           onChangeHeaderFooterMode={onChangeHeaderFooterMode}
+          onChangeHeaderMarkdown={onChangeHeaderMarkdown}
+          onChangeFooterMarkdown={onChangeFooterMarkdown}
           onInsertFrontmatter={() => {
             const sampleHeader = `---
 title: "Project Architectural Overview"

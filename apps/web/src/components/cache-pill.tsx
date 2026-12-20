@@ -213,7 +213,7 @@ async function readCacheSnapshot(): Promise<{
   }
 }
 
-async function clearCacheStore(namespace?: string): Promise<void> {
+export async function clearCacheStore(namespace?: string): Promise<void> {
   const db = await openCacheDb();
   if (!db) return;
 

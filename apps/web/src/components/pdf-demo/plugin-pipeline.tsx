@@ -1,4 +1,12 @@
-import { Check, Sparkles } from "lucide-react";
+import {
+  BookOpen,
+  Calculator,
+  Check,
+  FileText,
+  GitBranch,
+  LayoutTemplate,
+  Sparkles,
+} from "lucide-react";
 import { AVAILABLE_PLUGINS } from "./constants";
 import type { MathEngine, MermaidFormat, PluginId } from "./types";
 
@@ -16,6 +24,32 @@ interface PluginPipelineProps {
   onToggleCoverPage: () => void;
   onToggleInfoBox: () => void;
 }
+
+const MATH_ENGINES: { id: MathEngine; label: string; desc: string }[] = [
+  {
+    id: "math",
+    label: "@m2p/math (tex2typst)",
+    desc: "Fast pure JS LaTeX-to-Typst conversion with zero WASM overhead",
+  },
+  {
+    id: "math-wasm",
+    label: "@m2p/math-wasm (MiTeX WASM)",
+    desc: "Rust/WASM MiTeX parser for complex TeX macros and environments",
+  },
+];
+
+const MERMAID_FORMATS: { id: MermaidFormat; label: string; desc: string }[] = [
+  {
+    id: "png",
+    label: "PNG (Fast)",
+    desc: "Rasterizes once and caches cleanly for fastest Typst compiles",
+  },
+  {
+    id: "svg",
+    label: "Vector SVG",
+    desc: "Crisp infinite-resolution vector diagrams inside PDF",
+  },
+];
 
 export const PluginPipeline = ({
   enabledPlugins,
@@ -45,44 +79,6 @@ export const PluginPipeline = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-3 text-xs">
-          <label className="inline-flex items-center gap-1.5 cursor-pointer text-muted-foreground hover:text-foreground">
-            <input
-              type="checkbox"
-              checked={coverPage}
-              onChange={onToggleCoverPage}
-              className="accent-primary"
-            />
-            <span>Cover Page</span>
-          </label>
-          <label className="inline-flex items-center gap-1.5 cursor-pointer text-muted-foreground hover:text-foreground">
-            <input
-              type="checkbox"
-              checked={infoBox}
-              onChange={onToggleInfoBox}
-              className="accent-primary"
-            />
-            <span>Info Box</span>
-          </label>
-          <select
-            value={mathEngine}
-            onChange={(e) => onSelectMathEngine(e.target.value as MathEngine)}
-            className="text-xs bg-background border border-border rounded-md px-2 py-1 font-mono"
-            title="Math conversion backend"
-          >
-            <option value="math">Math: @m2p/math</option>
-            <option value="math-wasm">Math: @m2p/math-wasm</option>
-          </select>
-          <select
-            value={mermaidFormat}
-            onChange={(e) =>
-              onSelectMermaidFormat(e.target.value as MermaidFormat)
-            }
-            className="text-xs bg-background border border-border rounded-md px-2 py-1 font-mono"
-            title="Mermaid output format"
-          >
-            <option value="png">Mermaid: PNG (Fast)</option>
-            <option value="svg">Mermaid: Vector SVG</option>
-          </select>
           <button
             type="button"
             onClick={() => onSetAllPlugins(true)}
@@ -137,16 +133,127 @@ export const PluginPipeline = ({
                   {isEnabled ? <Check className="w-2.5 h-2.5" /> : null}
                 </div>
               </div>
-              <div className="text-[11px] font-mono font-bold text-foreground truncate">
-                {displayName}
-              </div>
-              <div className="text-[10px] text-muted-foreground truncate mt-0.5">
-                {plugin.desc}
+              <div className="overflow-hidden">
+                <div
+                  className={`font-semibold text-xs truncate ${
+                    isEnabled ? "text-foreground" : "text-muted-foreground"
+                  }`}
+                >
+                  {displayName}
+                </div>
+                <div className="text-[10px] text-muted-foreground truncate">
+                  {plugin.desc}
+                </div>
               </div>
             </button>
           );
         })}
       </div>
+
+      {/* Math Engine sub-bar */}
+      {enabledPlugins.math && (
+        <div className="mt-3 pt-3 border-t border-border/50 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="flex items-center gap-1.5 text-muted-foreground">
+            <Calculator className="w-3.5 h-3.5 text-primary" />
+            <span className="font-semibold text-foreground">Math Engine:</span>
+            <span className="hidden sm:inline">
+              Select pure JS tex2typst or Rust/WASM MiTeX equation compiler
+            </span>
+          </div>
+          <div className="flex items-center gap-1.5 bg-muted/50 p-0.5 rounded-lg border border-border/60">
+            {MATH_ENGINES.map((engine) => (
+              <button
+                key={engine.id}
+                type="button"
+                onClick={() => onSelectMathEngine(engine.id)}
+                className={`px-2.5 py-1 rounded-md text-xs font-medium transition-all cursor-pointer ${
+                  mathEngine === engine.id
+                    ? "bg-primary text-primary-foreground font-semibold shadow-xs"
+                    : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                }`}
+                title={engine.desc}
+              >
+                {engine.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Mermaid Output Format sub-bar */}
+      {enabledPlugins.mermaid && (
+        <div className="mt-3 pt-3 border-t border-border/50 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="flex items-center gap-1.5 text-muted-foreground">
+            <GitBranch className="w-3.5 h-3.5 text-primary" />
+            <span className="font-semibold text-foreground">
+              Diagram &amp; Mermaid Format:
+            </span>
+            <span className="hidden sm:inline">
+              Choose fast cached PNG rasterization or infinite-resolution Vector
+              SVG
+            </span>
+          </div>
+          <div className="flex flex-wrap items-center gap-1.5 bg-muted/50 p-0.5 rounded-lg border border-border/60">
+            {MERMAID_FORMATS.map((fmt) => (
+              <button
+                key={fmt.id}
+                type="button"
+                onClick={() => onSelectMermaidFormat(fmt.id)}
+                className={`px-2.5 py-1 rounded-md text-xs font-medium transition-all cursor-pointer ${
+                  mermaidFormat === fmt.id
+                    ? "bg-primary text-primary-foreground font-semibold shadow-xs"
+                    : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                }`}
+                title={fmt.desc}
+              >
+                {fmt.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Frontmatter Layout Synthesizer sub-bar */}
+      {enabledPlugins.frontmatter && (
+        <div className="mt-3 pt-3 border-t border-border/50 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="flex items-center gap-1.5 text-muted-foreground">
+            <LayoutTemplate className="w-3.5 h-3.5 text-primary" />
+            <span className="font-semibold text-foreground">
+              Frontmatter Layout Synthesizer:
+            </span>
+            <span className="hidden sm:inline">
+              Automatically render styled cover sections or callout boxes from
+              YAML/TOML
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={onToggleCoverPage}
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border text-xs font-medium transition-all cursor-pointer ${
+                coverPage
+                  ? "bg-primary text-primary-foreground border-primary shadow-xs font-semibold"
+                  : "bg-muted/40 border-border/70 text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              <BookOpen className="w-3.5 h-3.5" />
+              <span>Cover Page {coverPage ? "✓" : ""}</span>
+            </button>
+            <button
+              type="button"
+              onClick={onToggleInfoBox}
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border text-xs font-medium transition-all cursor-pointer ${
+                infoBox
+                  ? "bg-primary text-primary-foreground border-primary shadow-xs font-semibold"
+                  : "bg-muted/40 border-border/70 text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              <FileText className="w-3.5 h-3.5" />
+              <span>Info-Box Banner {infoBox ? "✓" : ""}</span>
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

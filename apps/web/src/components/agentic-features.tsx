@@ -1,101 +1,103 @@
-import { Cpu, FileText, Layers, Sparkles, Terminal } from "lucide-react";
-import Link from "next/link";
-import { Button } from "./ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
+import {
+  Brain,
+  FileCheck2,
+  LayoutTemplate,
+  Puzzle,
+  Sparkles,
+  Terminal,
+  Zap,
+} from "lucide-react";
 
 const features = [
   {
-    icon: Cpu,
-    title: "Zero-Server WASM Engine",
-    tagline: "@m2p/core & Web Workers",
+    title: "Universal Dual Execution",
     description:
-      "Runs Typst compilation directly in browser Web Workers or Node.js with cached WASM modules, shadow virtual filesystems, and zero Chromium.",
-    badge: "Core",
+      "Compile 100% in the browser with Typst WebAssembly for zero latency and complete data privacy, or render headlessly in Node.js backends and serverless workers.",
+    icon: Zap,
+    tag: "Client & Server",
   },
   {
-    icon: Sparkles,
-    title: "Rich Diagrams, Math & Code",
-    tagline: "Mermaid, MiTeX WASM & Themes",
+    title: "Native Typst Vector Fidelity",
     description:
-      "Vector Mermaid diagrams with portrait-to-landscape auto-rotation, native LaTeX math via MiTeX WASM, and syntax-styled code blocks with sticky headers.",
-    badge: "Plugins",
+      "Translates Markdown AST nodes into publication-grade vector PDFs — crisp LaTeX equations, styled tables, auto-rotated diagrams, and clickable internal anchors.",
+    icon: FileCheck2,
+    tag: "Zero Chrome",
   },
   {
-    icon: Layers,
-    title: "Multi-Section & Headers",
-    tagline: "@m2p/remark-section & headerAst",
+    title: "Pluggable Core & Rich Official Plugins",
     description:
-      "Mix portrait and landscape pages, multi-column layouts, page-numbered headers/footers from Markdown or Typst, and native PDF heading anchors.",
-    badge: "Layout",
+      "Engineered on the Unified & Remark AST ecosystem. Leverage our comprehensive suite of official plugins or write custom AST plugins.",
+    icon: Puzzle,
+    tag: "Pluggable & Extensible",
   },
   {
+    title: "Executive Cover Pages & Callouts",
+    description:
+      "Turn YAML/TOML frontmatter into professional title pages, divider rules, author metadata lines, page breaks, and callout banners with zero manual markup.",
+    icon: LayoutTemplate,
+    tag: "Layout Synthesis",
+  },
+  {
+    title: "Zero-Config Terminal CLI",
+    description:
+      "Run instant document compilation via npx @m2p/cli or in CI/CD release pipelines with structured logging, configuration files, and batch export support.",
     icon: Terminal,
-    title: "Browser, Node, CLI & Tiptap",
-    tagline: "mdast2pdf, @m2p/cli & @m2p/tiptap",
+    tag: "CLI Automation",
+  },
+  {
+    title: "Generative AI Document Bridge",
     description:
-      "Use the one-line md2pdf wrapper, compose Unified/Remark pipelines, export directly from Tiptap editors, or convert docs via CLI.",
-    badge: "Ecosystem",
+      "Transform raw Markdown output from ChatGPT, Claude, and Gemini into print-ready PDF deliverables with robust self-healing and error resiliency.",
+    icon: Brain,
+    tag: "AI Ready",
   },
 ];
 
 export const AgenticFeatures = () => {
   return (
-    <section className="py-24 bg-background relative overflow-hidden">
-      <div className="container mx-auto px-4">
+    <section className="py-24 bg-muted/20 border-y border-border/40">
+      <div className="container mx-auto px-4 max-w-6xl">
         <div className="text-center mb-16">
-          <div className="inline-flex items-center rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-sm font-medium text-primary mb-4">
+          <div className="inline-flex items-center rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary mb-4">
             <Sparkles className="w-3.5 h-3.5 mr-1.5" />
-            AST-First Architecture
+            Engineered for Modern Workflows
           </div>
-          <h2 className="text-3xl md:text-5xl font-extrabold tracking-tight mb-4 text-foreground">
-            Built for Modern Document Pipelines
+          <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight text-foreground mb-4">
+            Why Developers &amp; Enterprises Choose Md2Pdf
           </h2>
-          <p className="text-muted-foreground text-lg md:text-xl max-w-2xl mx-auto">
-            Every Markdown element flows through a deterministic MDAST-to-Typst
-            pipeline with pluggable extensions for browsers, Node.js, and
-            rich-text editors.
+          <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
+            A purpose-built document compiler that balances lightweight frontend
+            privacy with robust server-side automation.
           </p>
         </div>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-6xl mx-auto mb-12">
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
           {features.map((feature) => {
             const Icon = feature.icon;
             return (
-              <Card
+              <div
                 key={feature.title}
-                className="border-border/60 bg-card/60 backdrop-blur-sm shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between"
+                className="group relative p-8 rounded-2xl bg-card border border-border/50 hover:border-primary/40 transition-all duration-300 hover:shadow-lg flex flex-col justify-between"
               >
-                <CardHeader className="pb-3">
-                  <div className="flex items-center justify-between mb-3">
-                    <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
-                      <Icon className="w-5 h-5" />
+                <div>
+                  <div className="flex items-center justify-between mb-6">
+                    <div className="w-12 h-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center group-hover:bg-primary group-hover:text-primary-foreground transition-colors duration-300">
+                      <Icon className="w-6 h-6" />
                     </div>
-                    <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-muted text-muted-foreground border border-border">
-                      {feature.badge}
+                    <span className="text-xs font-mono font-medium px-2.5 py-1 rounded-full bg-muted text-muted-foreground">
+                      {feature.tag}
                     </span>
                   </div>
-                  <CardTitle className="text-lg font-bold text-foreground">
+                  <h3 className="text-xl font-bold text-foreground mb-3">
                     {feature.title}
-                  </CardTitle>
-                  <p className="text-xs font-mono text-primary font-medium">
-                    {feature.tagline}
+                  </h3>
+                  <p className="text-muted-foreground leading-relaxed">
+                    {feature.description}
                   </p>
-                </CardHeader>
-                <CardContent className="pt-0 text-sm text-muted-foreground leading-relaxed">
-                  {feature.description}
-                </CardContent>
-              </Card>
+                </div>
+              </div>
             );
           })}
-        </div>
-
-        <div className="text-center">
-          <Button variant="outline" size="lg" className="font-semibold" asChild>
-            <Link href="/docs">
-              Explore Documentation
-              <FileText className="ml-2 h-4 w-4" />
-            </Link>
-          </Button>
         </div>
       </div>
     </section>

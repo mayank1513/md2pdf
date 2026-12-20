@@ -5,7 +5,6 @@ import { Footer } from "../../components/footer";
 import { Hero } from "../../components/hero";
 import { LivePdfConverter } from "../../components/live-pdf-converter";
 import { PackageGrid } from "../../components/package-grid";
-import { TechnicalPreview } from "../../components/technical-preview";
 
 export const metadata: Metadata = {
   title: "md2pdf — Universal Markdown-to-PDF Engine via WebAssembly",
@@ -35,10 +34,9 @@ export default function HomePage() {
     <main className="flex flex-col flex-1 w-full bg-background text-foreground antialiased selection:bg-primary/30">
       <Hero />
       <LivePdfConverter />
-      <DriftComparison />
       <AgenticFeatures />
+      <DriftComparison />
       <PackageGrid />
-      <TechnicalPreview />
       <Footer />
     </main>
   );

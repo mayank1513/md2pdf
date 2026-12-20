@@ -81,6 +81,41 @@ export interface HeaderFooterTypstOptions {
 export type HeaderTypst = string | HeaderFooterTypstOptions;
 export type FooterTypst = string | HeaderFooterTypstOptions;
 
+/**
+ * Visual styling options for section headers and footers (mirrors `@m2d/core` `HeaderFooterStyleOptions`).
+ */
+export interface HeaderFooterStyleOptions {
+  /** Border color hex string (e.g. `"#e2e8f0"`), or `false` to disable the divider line. @default `"#e2e8f0"` */
+  borderColor?: string | false;
+  /** Border thickness in Typst points (or Word eighths-of-a-point if > 2 when mirrored). @default `0.5` */
+  borderWidth?: TypstLength | number;
+  /** Padding between header/footer text and its divider line. @default `"6pt"` */
+  padding?: TypstLength | number;
+  /** Font size for header/footer text. @default `"9pt"` */
+  fontSize?: TypstLength | number;
+  /** Text color for header/footer text. @default `"#475569"` */
+  textColor?: string;
+  /** Whether links in header/footer should be underlined. @default `true` */
+  underlineLinks?: boolean;
+}
+
+/**
+ * Table of contents configuration for `<! -- toc -->` or `sectionProps.toc`.
+ */
+export interface TocOptions {
+  /** Optional heading title above the table of contents. */
+  title?: string;
+  /** Maximum heading depth to include (1–6). @default `3` */
+  depth?: number;
+  /** Whether to indent nested levels. @default `true` */
+  indent?: boolean;
+}
+
+/**
+ * How Markdown `thematicBreak` (`---`) is rendered (mirrors `@m2d/core`).
+ */
+export type ThematicBreakMode = "hr" | "pageBreak" | "sectionBreak";
+
 export interface ISectionProps {
   /** Paper size: "a4", "us-letter", "a5", etc. Default: "a4" */
   paper?: "a4" | "a5" | "a6" | "us-letter" | "us-legal" | string;
@@ -117,6 +152,14 @@ export interface ISectionProps {
   headerTypst?: HeaderTypst | false;
   /** Explicit raw Typst footer expression or { default, first, even } targets, or false to suppress */
   footerTypst?: FooterTypst | false;
+  /** Styling options for headerAst (divider border, padding, color), or `false` for unstyled raw markup */
+  headerStyle?: HeaderFooterStyleOptions | false;
+  /** Styling options for footerAst (divider border, padding, color), or `false` for unstyled raw markup */
+  footerStyle?: HeaderFooterStyleOptions | false;
+  /** Emit a native Typst `#outline(...)` table of contents at the start of this section */
+  toc?: boolean | TocOptions;
+  /** How Markdown `thematicBreak` (`---`) is rendered (`"hr" | "pageBreak" | "sectionBreak"`). @default `"hr"` */
+  thematicBreak?: ThematicBreakMode;
   /** Number of layout columns (default: 1) */
   columns?: number;
   /** Whether to promote the first H1 heading as document title if title is unset */

@@ -66,13 +66,17 @@ export const mapFrontmatterToProps = (
   data: FrontmatterData,
   pdfProps: IPdfProps,
   pageProps: ISectionProps,
+  preferFrontmatter = false,
 ): void => {
-  // 1. Document metadata -> IPdfProps (preserve explicit caller values)
-  if ((pdfProps.title == null || pdfProps.title === "") && data.title != null) {
+  // 1. Document metadata -> IPdfProps (prefer frontmatter when enabled)
+  if (
+    (preferFrontmatter || pdfProps.title == null || pdfProps.title === "") &&
+    data.title != null
+  ) {
     pdfProps.title = String(data.title);
   }
 
-  if (pdfProps.author == null || pdfProps.author === "") {
+  if (preferFrontmatter || pdfProps.author == null || pdfProps.author === "") {
     const rawAuthor = data.author ?? data.creator;
     if (Array.isArray(rawAuthor)) {
       const authors = rawAuthor.map(String).filter(Boolean);
@@ -83,76 +87,111 @@ export const mapFrontmatterToProps = (
   }
 
   if (
-    (pdfProps.description == null || pdfProps.description === "") &&
+    (preferFrontmatter ||
+      pdfProps.description == null ||
+      pdfProps.description === "") &&
     data.description != null
   ) {
     pdfProps.description = String(data.description);
   }
 
   if (
-    (pdfProps.subject == null || pdfProps.subject === "") &&
+    (preferFrontmatter ||
+      pdfProps.subject == null ||
+      pdfProps.subject === "") &&
     data.subject != null
   ) {
     pdfProps.subject = String(data.subject);
   }
 
-  if (!pdfProps.keywords || pdfProps.keywords.length === 0) {
+  if (
+    preferFrontmatter ||
+    !pdfProps.keywords ||
+    pdfProps.keywords.length === 0
+  ) {
     const kw = toStringArray(data.keywords ?? data.tags);
     if (kw) pdfProps.keywords = kw;
   }
 
-  if ((pdfProps.date == null || pdfProps.date === "") && data.date != null) {
+  if (
+    (preferFrontmatter || pdfProps.date == null || pdfProps.date === "") &&
+    data.date != null
+  ) {
     pdfProps.date = String(data.date);
   }
 
   // 2. Layout configuration -> ISectionProps
-  if (typeof data.paper === "string" && data.paper.trim()) {
+  if (
+    (preferFrontmatter || !pageProps.paper) &&
+    typeof data.paper === "string" &&
+    data.paper.trim()
+  ) {
     pageProps.paper = data.paper.trim();
   }
 
-  if (typeof data.width === "string" || typeof data.width === "number") {
+  if (
+    (preferFrontmatter || pageProps.width == null) &&
+    (typeof data.width === "string" || typeof data.width === "number")
+  ) {
     pageProps.width = data.width;
   }
 
-  if (typeof data.height === "string" || typeof data.height === "number") {
+  if (
+    (preferFrontmatter || pageProps.height == null) &&
+    (typeof data.height === "string" || typeof data.height === "number")
+  ) {
     pageProps.height = data.height;
   }
 
-  if (data.orientation === "portrait" || data.orientation === "landscape") {
+  if (
+    (preferFrontmatter || !pageProps.orientation) &&
+    (data.orientation === "portrait" || data.orientation === "landscape")
+  ) {
     pageProps.orientation = data.orientation;
   }
 
-  if (typeof data.margin === "string" && data.margin.trim()) {
-    pageProps.margin = data.margin.trim();
-  } else if (
-    data.margin &&
-    typeof data.margin === "object" &&
-    !Array.isArray(data.margin)
-  ) {
-    const m = data.margin as Record<string, unknown>;
-    pageProps.margin = {
-      ...(typeof m["top"] === "string" ? { top: m["top"] } : {}),
-      ...(typeof m["right"] === "string" ? { right: m["right"] } : {}),
-      ...(typeof m["bottom"] === "string" ? { bottom: m["bottom"] } : {}),
-      ...(typeof m["left"] === "string" ? { left: m["left"] } : {}),
-    };
+  if (preferFrontmatter || pageProps.margin == null) {
+    if (typeof data.margin === "string" && data.margin.trim()) {
+      pageProps.margin = data.margin.trim();
+    } else if (
+      data.margin &&
+      typeof data.margin === "object" &&
+      !Array.isArray(data.margin)
+    ) {
+      const m = data.margin as Record<string, unknown>;
+      pageProps.margin = {
+        ...(typeof m["top"] === "string" ? { top: m["top"] } : {}),
+        ...(typeof m["right"] === "string" ? { right: m["right"] } : {}),
+        ...(typeof m["bottom"] === "string" ? { bottom: m["bottom"] } : {}),
+        ...(typeof m["left"] === "string" ? { left: m["left"] } : {}),
+      };
+    }
   }
 
-  if (data.columns != null) {
+  if (
+    (preferFrontmatter || pageProps.columns == null) &&
+    data.columns != null
+  ) {
     const cols = Number(data.columns);
     if (Number.isInteger(cols) && cols > 0) {
       pageProps.columns = cols;
     }
   }
 
-  if (typeof data.fill === "string" && data.fill.trim()) {
+  if (
+    (preferFrontmatter || !pageProps.fill) &&
+    typeof data.fill === "string" &&
+    data.fill.trim()
+  ) {
     pageProps.fill = data.fill.trim();
   }
 
-  if (data.numbering === null) {
-    pageProps.numbering = null;
-  } else if (typeof data.numbering === "string") {
-    pageProps.numbering = data.numbering;
+  if (preferFrontmatter || pageProps.numbering === undefined) {
+    if (data.numbering === null) {
+      pageProps.numbering = null;
+    } else if (typeof data.numbering === "string") {
+      pageProps.numbering = data.numbering;
+    }
   }
 };
 
@@ -247,6 +286,7 @@ export const buildInfoBoxTypst = (
   const labels = { ...DEFAULT_FIELD_LABELS, ...opts.labels };
 
   const entries: Array<{ label: string; value: string }> = [];
+  const tagsVal = toStringValue(data["tags"]);
 
   for (const field of fields) {
     const rawVal =
@@ -260,7 +300,14 @@ export const buildInfoBoxTypst = (
             : undefined);
 
     const valStr = toStringValue(rawVal);
-    if (valStr) {
+    if (
+      valStr &&
+      !(
+        field === "keywords" &&
+        tagsVal &&
+        valStr.trim().toLowerCase() === tagsVal.trim().toLowerCase()
+      )
+    ) {
       const label =
         labels[field] ?? field.charAt(0).toUpperCase() + field.slice(1);
       entries.push({ label, value: valStr });

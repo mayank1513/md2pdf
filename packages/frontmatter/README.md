@@ -94,6 +94,7 @@ const typst = await toTypst(
           header: "Document Overview",
           fields: ["author", "date", "version", "status", "tags"],
         },
+        preferFrontmatter: true, // front-matter overrides caller pageProps (default: true)
       }),
     ],
   },

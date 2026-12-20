@@ -56,23 +56,53 @@ export const frontmatterPlugin = (
     if (options.transform) {
       options.transform(data, context.pdfProps, context.pageProps);
     } else {
-      mapFrontmatterToProps(data, context.pdfProps, context.pageProps);
+      mapFrontmatterToProps(
+        data,
+        context.pdfProps,
+        context.pageProps,
+        options.preferFrontmatter ?? false,
+      );
     }
 
     const fmIndex = children.indexOf(fmNode);
     let insertIndex = fmIndex !== -1 ? fmIndex + 1 : 0;
 
+    const resolveFrontmatterToggle = <T>(
+      explicit: T | undefined,
+      ...keys: string[]
+    ): T | undefined => {
+      if (explicit !== undefined) return explicit;
+      for (const key of keys) {
+        const val = data[key];
+        if (typeof val === "boolean" || (val && typeof val === "object")) {
+          return val as T;
+        }
+      }
+      return undefined;
+    };
+
+    const effectiveCoverPage = resolveFrontmatterToggle(
+      options.coverPage,
+      "coverPage",
+      "cover",
+    );
+
+    const effectiveInfoBox = resolveFrontmatterToggle(
+      options.infoBox,
+      "infoBox",
+    );
+
     // 1. Optional Cover Page
     if (
-      options.coverPage &&
+      effectiveCoverPage &&
       !children.some((n) => (n as { type: string }).type === COVER_NODE_TYPE)
     ) {
       const coverOpts =
-        typeof options.coverPage === "object" ? options.coverPage : {};
+        typeof effectiveCoverPage === "object" ? effectiveCoverPage : {};
       const coverTypst = buildCoverPageTypst(
         data,
         context.pdfProps,
-        options.coverPage,
+        effectiveCoverPage,
       );
 
       if (coverTypst) {
@@ -108,18 +138,18 @@ export const frontmatterPlugin = (
 
     // 2. Optional Metadata Info-Box
     if (
-      options.infoBox &&
+      effectiveInfoBox &&
       !children.some((n) => (n as { type: string }).type === INFO_BOX_NODE_TYPE)
     ) {
       const infoTypst = buildInfoBoxTypst(
         data,
         context.pdfProps,
-        options.infoBox,
+        effectiveInfoBox,
       );
 
       if (infoTypst) {
         const infoOpts =
-          typeof options.infoBox === "object" ? options.infoBox : {};
+          typeof effectiveInfoBox === "object" ? effectiveInfoBox : {};
         const position = infoOpts.position ?? "after-title";
         const infoNode = {
           type: INFO_BOX_NODE_TYPE,

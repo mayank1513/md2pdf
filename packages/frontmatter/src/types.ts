@@ -152,4 +152,11 @@ export interface FrontmatterPluginOptions {
    * from front-matter metadata.
    */
   infoBox?: boolean | InfoBoxOptions;
+
+  /**
+   * When `true` (default), YAML/TOML front-matter layout fields take precedence
+   * over caller-supplied `pageProps`. When `false`, caller-supplied `pageProps` win.
+   * @default true
+   */
+  preferFrontmatter?: boolean;
 }

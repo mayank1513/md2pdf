@@ -5,6 +5,7 @@ import {
   getDefinitions,
   type HeadingAnchors,
 } from "./definitions";
+import { escapeTypstText } from "./escape";
 import type {
   Definitions,
   FooterAst,
@@ -12,12 +13,14 @@ import type {
   FootnoteDefinitions,
   HeaderAst,
   HeaderFooterAstOptions,
+  HeaderFooterStyleOptions,
   HeaderFooterTypstOptions,
   HeaderTypst,
   IPdfProps,
   IPlugin,
   IPluginContext,
   ISectionProps,
+  TocOptions,
 } from "./types";
 import { createTypstVisitor } from "./visitor";
 
@@ -58,9 +61,7 @@ const parseMarkdownToHeaderFooterAst = (
     const obj = input as Record<string, unknown>;
     return {
       default:
-        typeof obj["default"] === "string"
-          ? parser(obj["default"])
-          : undefined,
+        typeof obj["default"] === "string" ? parser(obj["default"]) : undefined,
       first:
         typeof obj["first"] === "string" ? parser(obj["first"]) : undefined,
       even: typeof obj["even"] === "string" ? parser(obj["even"]) : undefined,
@@ -201,16 +202,62 @@ const formatConditionals = (
 };
 
 /**
+ * Builds a native Typst `#outline(...)` table of contents block.
+ */
+export const buildTocTypst = (toc: true | TocOptions): string => {
+  const opts = toc === true ? {} : toc;
+  const depth = opts.depth ?? 3;
+  const indent = opts.indent ?? true;
+  const titleArg = opts.title
+    ? `title: [${escapeTypstText(opts.title)}]`
+    : "title: none";
+  const indentArg = indent ? "indent: auto" : "indent: 0pt";
+  return `#context outline(${titleArg}, target: selector(heading).after(here()), depth: ${depth}, ${indentArg})\n\n`;
+};
+
+/**
+ * Wraps compiled header/footer AST markup with a subtle divider border, text size/color,
+ * and underlined links matching `@m2d/core` `headerStyle`/`footerStyle` defaults.
+ */
+const wrapHeaderFooterChrome = (
+  markup: string,
+  kind: "header" | "footer",
+  styleOpt?: HeaderFooterStyleOptions | false,
+): string => {
+  if (styleOpt === false) return `[${markup}]`;
+  const isHeader = kind === "header";
+  const borderColor =
+    styleOpt?.borderColor === false
+      ? undefined
+      : (styleOpt?.borderColor ?? "#e2e8f0");
+  const borderWidth = formatLength(styleOpt?.borderWidth ?? 0.5);
+  const padding = formatLength(styleOpt?.padding ?? "6pt");
+  const fontSize = formatLength(styleOpt?.fontSize ?? "9pt");
+  const textColor = formatColor(styleOpt?.textColor ?? "#475569");
+  const underlineLinks = styleOpt?.underlineLinks ?? true;
+
+  const side = isHeader ? "bottom" : "top";
+  const strokeArg = borderColor
+    ? `, stroke: (${side}: ${borderWidth} + ${formatColor(borderColor)})`
+    : "";
+  const linkRule = underlineLinks ? "#show link: underline\n  " : "";
+
+  return `[#block(width: 100%, inset: (${side}: ${padding})${strokeArg})[\n  #set text(size: ${fontSize}, fill: ${textColor})\n  ${linkRule}${markup}\n]]`;
+};
+
+/**
  * Compiles a single AST Root into a Typst content block.
  */
 const compileAstTarget = (
   target: Root | undefined,
   visitor?: ReturnType<typeof createTypstVisitor>,
+  kind: "header" | "footer" = "header",
+  styleOpt?: HeaderFooterStyleOptions | false,
 ): string | undefined => {
   if (!target) return undefined;
   if (!visitor) return "[]";
   const markup = expandPagePlaceholders(visitor.visit(target).trim());
-  return markup ? `[${markup}]` : "[]";
+  return markup ? wrapHeaderFooterChrome(markup, kind, styleOpt) : "[]";
 };
 
 /**
@@ -220,16 +267,18 @@ const compileAstTarget = (
 export const compileHeaderAst = (
   input: HeaderAst | FooterAst | undefined,
   visitor?: ReturnType<typeof createTypstVisitor>,
+  kind: "header" | "footer" = "header",
+  styleOpt?: HeaderFooterStyleOptions | false,
 ): string | undefined => {
   if (!input) return undefined;
   if ("type" in input && input.type === "root") {
-    return compileAstTarget(input, visitor);
+    return compileAstTarget(input, visitor, kind, styleOpt);
   }
   const opts = input as HeaderFooterAstOptions;
   return formatConditionals(
-    compileAstTarget(opts.default, visitor),
-    compileAstTarget(opts.first, visitor),
-    compileAstTarget(opts.even, visitor),
+    compileAstTarget(opts.default, visitor, kind, styleOpt),
+    compileAstTarget(opts.first, visitor, kind, styleOpt),
+    compileAstTarget(opts.even, visitor, kind, styleOpt),
   );
 };
 
@@ -317,7 +366,12 @@ export const buildSectionPageDirectives = (
     const headerStr = compileHeaderTypst(props.headerTypst);
     if (headerStr) pageDirectives += `, header: ${headerStr}`;
   } else if (props.headerAst !== undefined) {
-    const headerStr = compileHeaderAst(props.headerAst, visitor);
+    const headerStr = compileHeaderAst(
+      props.headerAst,
+      visitor,
+      "header",
+      props.headerStyle,
+    );
     if (headerStr) pageDirectives += `, header: ${headerStr}`;
   }
 
@@ -327,7 +381,12 @@ export const buildSectionPageDirectives = (
     const footerStr = compileHeaderTypst(props.footerTypst);
     if (footerStr) pageDirectives += `, footer: ${footerStr}`;
   } else if (props.footerAst !== undefined) {
-    const footerStr = compileHeaderAst(props.footerAst, visitor);
+    const footerStr = compileHeaderAst(
+      props.footerAst,
+      visitor,
+      "footer",
+      props.footerStyle,
+    );
     if (footerStr) pageDirectives += `, footer: ${footerStr}`;
   }
 
@@ -357,6 +416,7 @@ export const toSection = async (
   externalFootnoteDefinitions?: FootnoteDefinitions,
   emittedFootnotes?: Set<string>,
   externalHeadingAnchors?: HeadingAnchors,
+  isContinuous = false,
 ): Promise<string> => {
   const sectionProps = { ...DEFAULT_SECTION_PROPS, ...props };
   const plugins = [...sharedPlugins, ...(sectionProps.plugins || [])];
@@ -395,8 +455,17 @@ export const toSection = async (
     headingAnchors,
   );
 
-  const pageDirectives = buildSectionPageDirectives(sectionProps, visitor);
+  const tocPrefix = sectionProps.toc ? buildTocTypst(sectionProps.toc) : "";
   const content = visitor.visit(node);
 
-  return `${pageDirectives}${content}`;
+  if (isContinuous) {
+    const body = `${tocPrefix}${content}`;
+    if (sectionProps.columns && sectionProps.columns > 1) {
+      return `#columns(${sectionProps.columns})[\n${body.trimEnd()}\n]\n\n`;
+    }
+    return body;
+  }
+
+  const pageDirectives = buildSectionPageDirectives(sectionProps, visitor);
+  return `${pageDirectives}${tocPrefix}${content}`;
 };

@@ -446,4 +446,28 @@ describe("frontmatterPlugin", () => {
     expect(typst).toContain("Section 1");
     expect(typst).toContain("Section 2");
   });
+
+  test("supports coverPage and infoBox flags directly from YAML frontmatter", async () => {
+    const ast: Root = {
+      type: "root",
+      children: [
+        {
+          type: "yaml" as any,
+          value:
+            "title: Frontmatter Driven\nauthor: Bob\ndate: 2026-12-18\ncoverPage: true\ninfoBox: true",
+        },
+        {
+          type: "heading",
+          depth: 1,
+          children: [{ type: "text", value: "Overview" }],
+        },
+      ],
+    };
+
+    const typst = await toTypst(ast, {}, { plugins: [frontmatterPlugin()] });
+    expect(typst).toContain("Frontmatter Driven");
+    expect(typst).toContain("#pagebreak()");
+    expect(typst).toContain("*Author:* Bob");
+    expect(typst).toContain("*Date:* 2026-12-18");
+  });
 });

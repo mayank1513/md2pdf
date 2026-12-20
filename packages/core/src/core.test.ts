@@ -661,7 +661,7 @@ describe("@m2p/core", () => {
       ],
     };
 
-    // 1. Single Root headerAst and footerAst
+    // 1. Single Root headerAst and footerAst (default chrome with border)
     const singleAstTypst = await toTypst(
       testAst,
       {},
@@ -671,8 +671,26 @@ describe("@m2p/core", () => {
       },
     );
 
-    expect(singleAstTypst).toContain("header: [*Confidential* | Acme Corp]");
-    expect(singleAstTypst).toContain("footer: [Page 1 of 10]");
+    expect(singleAstTypst).toContain("*Confidential* | Acme Corp");
+    expect(singleAstTypst).toContain(
+      'stroke: (bottom: 0.5pt + rgb("#e2e8f0"))',
+    );
+    expect(singleAstTypst).toContain("Page 1 of 10");
+    expect(singleAstTypst).toContain('stroke: (top: 0.5pt + rgb("#e2e8f0"))');
+
+    // 1b. headerStyle: false / footerStyle: false emits raw unstyled blocks
+    const rawAstTypst = await toTypst(
+      testAst,
+      {},
+      {
+        headerAst: sampleHeaderAst,
+        footerAst: sampleFooterAst,
+        headerStyle: false,
+        footerStyle: false,
+      },
+    );
+    expect(rawAstTypst).toContain("header: [*Confidential* | Acme Corp]");
+    expect(rawAstTypst).toContain("footer: [Page 1 of 10]");
 
     // 2. Multi-target headerAst (default, first, even)
     const multiAstTypst = await toTypst(
@@ -684,6 +702,7 @@ describe("@m2p/core", () => {
           first: firstHeaderAst,
           even: evenHeaderAst,
         },
+        headerStyle: false,
       },
     );
 
@@ -1409,5 +1428,72 @@ describe("@m2p/core", () => {
 
     const pdfBytes = await toPdf(ast);
     expect(Buffer.from(pdfBytes.subarray(0, 4)).toString()).toBe("%PDF");
+  });
+
+  test("renders <! -- toc --> directive and sectionProps.toc as #outline with dotted leaders", async () => {
+    const ast: Root = {
+      type: "root",
+      children: [
+        {
+          type: "html",
+          // @promptshield-ignore
+          value: '<!-- toc: {"title": "Contents", "depth": 2} -->',
+        },
+        {
+          type: "heading",
+          depth: 1,
+          children: [{ type: "text", value: "Introduction" }],
+        },
+      ],
+    };
+
+    const typst = await toTypst(ast);
+    expect(typst).toContain("#set outline.entry(fill: repeat([.]))");
+    expect(typst).toContain(
+      "#context outline(title: [Contents], target: selector(heading).after(here()), depth: 2, indent: auto)",
+    );
+
+    const secTypst = await toTypst(
+      {
+        type: "root",
+        children: [
+          {
+            type: "heading",
+            depth: 1,
+            children: [{ type: "text", value: "Overview" }],
+          },
+        ],
+      },
+      {},
+      { toc: true },
+    );
+    expect(secTypst).toContain(
+      "#context outline(title: none, target: selector(heading).after(here()), depth: 3, indent: auto)",
+    );
+  });
+
+  test("keeps short colon-ending lead-in paragraph sticky with following #image", async () => {
+    const fakeImagePlugin = {
+      name: "fake-img",
+      block: (node: { type: string }) =>
+        node.type === "image" ? '#image("diagram.svg")\n\n' : undefined,
+    };
+    const ast: Root = {
+      type: "root",
+      children: [
+        {
+          type: "paragraph",
+          children: [{ type: "text", value: "SVG Vector Image:" }],
+        },
+        {
+          type: "image",
+          url: "diagram.svg",
+          alt: "Diagram",
+        },
+      ],
+    };
+
+    const typst = await toTypst(ast, {}, { plugins: [fakeImagePlugin] });
+    expect(typst).toContain("#block(sticky: true)[\nSVG Vector Image:\n]");
   });
 });

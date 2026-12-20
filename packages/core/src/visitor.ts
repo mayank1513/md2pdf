@@ -15,6 +15,7 @@ import type { Node, Parent } from "unist";
 import { mergeAutoLayoutTypstChunks } from "./auto-layout";
 import type { HeadingAnchors } from "./definitions";
 import { escapeTypstCode, escapeTypstString, escapeTypstText } from "./escape";
+import { buildTocTypst } from "./section";
 import type {
   BlockChildrenProcessor,
   Definitions,
@@ -22,6 +23,7 @@ import type {
   InlineChildrenProcessor,
   IPlugin,
   IPluginContext,
+  TocOptions,
 } from "./types";
 import { warnOnce } from "./warn";
 
@@ -257,6 +259,23 @@ export const createInlineProcessor = (
 };
 
 /**
+ * Parses `<! -- toc -->` or `<! -- toc: {...} -->` HTML comment directives.
+ */
+const parseTocDirective = (rawHtml: string): true | TocOptions | null => {
+  // @promptshield-ignore
+  const match = /^<!--\s*toc(?:\s*:\s*(\{[\s\S]*\}))?\s*-->$/i.exec(
+    rawHtml.trim(),
+  );
+  if (!match) return null;
+  if (!match[1]) return true;
+  try {
+    return JSON.parse(match[1]) as TocOptions;
+  } catch {
+    return true;
+  }
+};
+
+/**
  * Creates a block content processor that translates MDAST block nodes to Typst markup.
  *
  * Precedence:
@@ -279,6 +298,21 @@ export const createBlockProcessor = (
       processBlockNode(child as RootContent, depth),
     );
     if (depth === 0) {
+      for (let i = 0; i < parent.children.length - 1; i++) {
+        const curNode = parent.children[i] as RootContent;
+        const curChunk = chunks[i];
+        const nextChunk = chunks[i + 1];
+        if (
+          curNode.type === "paragraph" &&
+          curChunk &&
+          !curChunk.startsWith("#") &&
+          curChunk.trimEnd().endsWith(":") &&
+          curChunk.length <= 160 &&
+          (nextChunk.includes("#image(") || nextChunk.includes("#figure("))
+        ) {
+          chunks[i] = `#block(sticky: true)[\n${curChunk.trimEnd()}\n]\n\n`;
+        }
+      }
       return mergeAutoLayoutTypstChunks(
         parent.children as RootContent[],
         chunks,
@@ -290,6 +324,15 @@ export const createBlockProcessor = (
 
   const processBlockNode = (node: RootContent, depth = 0): string => {
     if (!node) return "";
+
+    if (node.type === "html") {
+      const tocDirective = parseTocDirective(
+        (node as { value?: string }).value || "",
+      );
+      if (tocDirective) {
+        return buildTocTypst(tocDirective);
+      }
+    }
 
     // 1. Check plugin block interceptors in deterministic order
     for (let i = 0; i < plugins.length; i++) {
@@ -419,8 +462,13 @@ export const createBlockProcessor = (
           : processInlineChildren(node);
       }
 
-      case "thematicBreak":
-        return `#line(length: 100%, stroke: 0.5pt + rgb("#e2e8f0"))\n\n`;
+      case "thematicBreak": {
+        const mode = context.pageProps?.thematicBreak ?? "hr";
+        if (mode === "pageBreak" || mode === "sectionBreak") {
+          return `#pagebreak()\n\n`;
+        }
+        return `#line(length: 100%)\n\n`;
+      }
 
       case "table": {
         if (!node.children || node.children.length === 0) return "";

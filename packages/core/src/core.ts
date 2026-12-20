@@ -31,12 +31,12 @@ const DEFAULT_HEADING_STYLES: Record<
   1 | 2 | 3 | 4 | 5 | 6,
   { size: string; fill: string; weight: string; below?: string }
 > = {
-  1: { size: "22pt", fill: "#0f172a", weight: "bold", below: "1.1em" },
-  2: { size: "16pt", fill: "#0f172a", weight: "bold" },
-  3: { size: "13pt", fill: "#1e293b", weight: "bold" },
-  4: { size: "11.5pt", fill: "#334155", weight: "bold" },
-  5: { size: "10.5pt", fill: "#334155", weight: "bold" },
-  6: { size: "10pt", fill: "#475569", weight: "bold" },
+  1: { size: "20pt", fill: "#2F5496", weight: "regular", below: "0.9em" },
+  2: { size: "15pt", fill: "#2F5496", weight: "regular" },
+  3: { size: "12.5pt", fill: "#1F3763", weight: "regular" },
+  4: { size: "11.5pt", fill: "#2F5496", weight: "regular" },
+  5: { size: "11pt", fill: "#2F5496", weight: "regular" },
+  6: { size: "10.5pt", fill: "#1F3763", weight: "regular" },
 };
 
 /**
@@ -72,11 +72,12 @@ const buildDocumentPrelude = (pdfProps: IPdfProps): string => {
   const listSpacing = typo?.listSpacing ?? "0.65em";
 
   prelude += `#set par(leading: ${lineHeight}, spacing: ${paragraphSpacing})\n`;
-  prelude += `#set list(spacing: ${listSpacing}, indent: 6pt)\n`;
-  prelude += `#set enum(spacing: ${listSpacing}, indent: 6pt)\n`;
+  prelude += `#set list(spacing: ${listSpacing}, indent: 18pt)\n`;
+  prelude += `#set enum(spacing: ${listSpacing}, indent: 18pt)\n`;
   prelude += `#show list: set par(spacing: ${listSpacing})\n`;
   prelude += `#show enum: set par(spacing: ${listSpacing})\n`;
-  prelude += `#set line(stroke: 0.5pt + rgb("#e2e8f0"))\n`;
+  prelude += `#set line(stroke: 1pt + rgb("#334155"))\n`;
+  prelude += `#set outline.entry(fill: repeat([.]))\n`;
   prelude += `#show link: set text(fill: rgb("#2563eb"))\n`;
   prelude += `#show heading: set block(above: ${headingAbove}, below: ${headingBelow}, sticky: true)\n`;
 
@@ -125,6 +126,47 @@ const buildDocumentPrelude = (pdfProps: IPdfProps): string => {
 };
 
 /**
+ * Splits a section's MDAST children on top-level `thematicBreak` nodes when
+ * `thematicBreak: "sectionBreak"` is enabled, so each chunk becomes a real section.
+ */
+const splitOnThematicBreaks = (
+  sections: { ast: Root; props?: ISectionProps }[],
+  defaultPageProps: ISectionProps,
+): { ast: Root; props?: ISectionProps }[] => {
+  const expanded: { ast: Root; props?: ISectionProps }[] = [];
+  for (const sec of sections) {
+    const mode =
+      sec.props?.thematicBreak ?? defaultPageProps.thematicBreak ?? "hr";
+    if (mode !== "sectionBreak") {
+      expanded.push(sec);
+      continue;
+    }
+    const children = (sec.ast.children || []) as RootContent[];
+    let chunk: RootContent[] = [];
+    for (const child of children) {
+      if (child.type === "thematicBreak") {
+        if (chunk.length > 0) {
+          expanded.push({
+            ast: { type: "root", children: chunk },
+            props: sec.props,
+          });
+          chunk = [];
+        }
+      } else {
+        chunk.push(child);
+      }
+    }
+    if (chunk.length > 0 || expanded.length === 0) {
+      expanded.push({
+        ast: { type: "root", children: chunk },
+        props: sec.props,
+      });
+    }
+  }
+  return expanded;
+};
+
+/**
  * Normalizes an MDAST `Root` (single-section or containing `SectionNode` children)
  * into a uniform array of `{ ast, props }`.
  */
@@ -137,7 +179,10 @@ const normalizeSections = (
     (child) => (child as { type?: string }).type === "section",
   );
   if (!hasSectionNodes) {
-    return [{ ast: astInput, props: defaultPageProps }];
+    return splitOnThematicBreaks(
+      [{ ast: astInput, props: defaultPageProps }],
+      defaultPageProps,
+    );
   }
 
   const result: { ast: Root; props?: ISectionProps }[] = [];
@@ -167,9 +212,9 @@ const normalizeSections = (
   }
 
   flushLoose();
-  return result.length > 0
-    ? result
-    : [{ ast: astInput, props: defaultPageProps }];
+  const normalized =
+    result.length > 0 ? result : [{ ast: astInput, props: defaultPageProps }];
+  return splitOnThematicBreaks(normalized, defaultPageProps);
 };
 
 /**
@@ -312,14 +357,40 @@ export const toTypst = async (
 
   for (let i = 0; i < sections.length; i++) {
     const sec = sections[i];
-    const secProps = { ...defaultPageProps, ...(sec.props || {}) };
+    const secProps: ISectionProps = {
+      ...defaultPageProps,
+      ...(sec.props || {}),
+    };
+    if (
+      sec.props?.headerAst !== undefined &&
+      sec.props?.headerTypst === undefined
+    ) {
+      delete secProps.headerTypst;
+    } else if (
+      sec.props?.headerTypst !== undefined &&
+      sec.props?.headerAst === undefined
+    ) {
+      delete secProps.headerAst;
+    }
+    if (
+      sec.props?.footerAst !== undefined &&
+      sec.props?.footerTypst === undefined
+    ) {
+      delete secProps.footerTypst;
+    } else if (
+      sec.props?.footerTypst !== undefined &&
+      sec.props?.footerAst === undefined
+    ) {
+      delete secProps.footerAst;
+    }
 
-    if (i > 0) {
+    const isContinuous = i > 0 && secProps.pageBreak === "none";
+    if (i > 0 && !isContinuous) {
       if (secProps.pageBreak === "odd") {
         typstOutput += `#pagebreak(to: "odd")\n\n`;
       } else if (secProps.pageBreak === "even") {
         typstOutput += `#pagebreak(to: "even")\n\n`;
-      } else if (secProps.pageBreak !== "none") {
+      } else {
         typstOutput += `#pagebreak()\n\n`;
       }
     }
@@ -333,6 +404,7 @@ export const toTypst = async (
       sharedFootnoteDefs,
       sharedEmittedFootnotes,
       headingAnchors,
+      isContinuous,
     );
     typstOutput += sectionMarkup;
   }

@@ -151,8 +151,20 @@ export const remarkPdf: Plugin<
   this.compiler = (node: Root): Promise<OutputTypeMap[OutputType]> => {
     const plugins = resolvePlugins(pluginProps);
 
+    const preferFrontmatter =
+      sectionProps.preferFrontmatter ??
+      Boolean(
+        typeof pluginProps?.frontmatter === "object" &&
+          pluginProps.frontmatter?.preferFrontmatter,
+      );
     const { plugins: existingSectionPlugins, ...restSectionProps } =
-      resolveRemarkSectionProps(node, sectionProps, parseFn, parseFrontmatter);
+      resolveRemarkSectionProps(
+        node,
+        sectionProps,
+        parseFn,
+        parseFrontmatter,
+        preferFrontmatter,
+      );
 
     const finalSectionProps: ISectionProps = {
       ...restSectionProps,

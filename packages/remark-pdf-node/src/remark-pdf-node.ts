@@ -126,12 +126,19 @@ export const remarkPdf: Plugin<
       }
     }
 
+    const preferFrontmatter =
+      sectionProps.preferFrontmatter ??
+      Boolean(
+        typeof pluginProps?.frontmatter === "object" &&
+          pluginProps.frontmatter?.preferFrontmatter,
+      );
     const { plugins: sectionPlugins, ...restSectionProps } =
       resolveRemarkSectionProps(
         node,
         sectionProps,
         (md: string) => this.parse(md) as Root,
         parseFrontmatter,
+        preferFrontmatter,
       );
 
     const finalSectionProps: ISectionProps = {

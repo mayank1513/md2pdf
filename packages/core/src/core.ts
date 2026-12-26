@@ -135,22 +135,46 @@ const splitOnThematicBreaks = (
 ): { ast: Root; props?: ISectionProps }[] => {
   const expanded: { ast: Root; props?: ISectionProps }[] = [];
   for (const sec of sections) {
-    const mode =
+    const rawTb =
       sec.props?.thematicBreak ?? defaultPageProps.thematicBreak ?? "hr";
-    if (mode !== "sectionBreak") {
+    const resolved =
+      typeof rawTb === "string"
+        ? { mode: rawTb }
+        : { ...rawTb, mode: rawTb.mode ?? "hr" };
+    const isParityBreak =
+      resolved.mode === "pageBreak" &&
+      "to" in resolved &&
+      (resolved.to === "odd" || resolved.to === "even");
+    if (resolved.mode !== "sectionBreak" && !isParityBreak) {
       expanded.push(sec);
       continue;
     }
+    const nextProps: ISectionProps | undefined =
+      resolved.mode === "sectionBreak"
+        ? (() => {
+            const { mode: _m, ...secOverrides } = resolved;
+            return { ...sec.props, ...secOverrides };
+          })()
+        : {
+            ...sec.props,
+            pageBreak:
+              "to" in resolved &&
+              (resolved.to === "odd" || resolved.to === "even")
+                ? resolved.to
+                : undefined,
+          };
     const children = (sec.ast.children || []) as RootContent[];
     let chunk: RootContent[] = [];
+    let isFirst = true;
     for (const child of children) {
       if (child.type === "thematicBreak") {
         if (chunk.length > 0) {
           expanded.push({
             ast: { type: "root", children: chunk },
-            props: sec.props,
+            props: isFirst ? sec.props : nextProps,
           });
           chunk = [];
+          isFirst = false;
         }
       } else {
         chunk.push(child);
@@ -159,7 +183,7 @@ const splitOnThematicBreaks = (
     if (chunk.length > 0 || expanded.length === 0) {
       expanded.push({
         ast: { type: "root", children: chunk },
-        props: sec.props,
+        props: isFirst ? sec.props : nextProps,
       });
     }
   }
@@ -225,16 +249,16 @@ const normalizeSections = (
  */
 const collectHeaderFooterRoots = (
   input: HeaderAst | FooterAst | false | undefined,
-  out: Root[],
+  out: Set<Root>,
 ): void => {
   if (!input) return;
   if ("type" in input && input.type === "root") {
-    out.push(input);
+    out.add(input);
   } else {
     const opts = input as HeaderFooterAstOptions;
-    if (opts.default) out.push(opts.default);
-    if (opts.first) out.push(opts.first);
-    if (opts.even) out.push(opts.even);
+    if (opts.default) out.add(opts.default);
+    if (opts.first) out.add(opts.first);
+    if (opts.even) out.add(opts.even);
   }
 };
 
@@ -287,22 +311,39 @@ export const toTypst = async (
   pdfProps: IPdfProps = {},
   defaultPageProps: ISectionProps = DEFAULT_SECTION_PROPS,
 ): Promise<string> => {
-  const sections = normalizeSections(astInputs, defaultPageProps);
-  const rootPlugins = collectUniquePlugins(defaultPageProps, sections);
+  const frontmatterDefaultSectionProps = (
+    astInputs.data as { defaultSectionProps?: ISectionProps } | undefined
+  )?.defaultSectionProps;
+  const effectiveDefaultPageProps: ISectionProps =
+    frontmatterDefaultSectionProps
+      ? defaultPageProps.preferFrontmatter
+        ? { ...defaultPageProps, ...frontmatterDefaultSectionProps }
+        : { ...frontmatterDefaultSectionProps, ...defaultPageProps }
+      : defaultPageProps;
+
+  const sections = normalizeSections(astInputs, effectiveDefaultPageProps);
+  const rootPlugins = collectUniquePlugins(effectiveDefaultPageProps, sections);
 
   for (let i = 0; i < rootPlugins.length; i++) {
-    rootPlugins[i].root?.(pdfProps, defaultPageProps);
+    rootPlugins[i].root?.(pdfProps, effectiveDefaultPageProps);
   }
 
   const context: IPluginContext = {
     pdfProps,
-    pageProps: defaultPageProps,
+    pageProps: effectiveDefaultPageProps,
     shadowFiles: { ...(pdfProps.shadowFiles || {}) },
   };
 
-  const headerFooterRoots: Root[] = [];
-  collectHeaderFooterRoots(defaultPageProps.headerAst, headerFooterRoots);
-  collectHeaderFooterRoots(defaultPageProps.footerAst, headerFooterRoots);
+  // Deduplicate shared header/footer AST roots so plugin.preprocess runs only once per unique AST.
+  const headerFooterRoots = new Set<Root>();
+  collectHeaderFooterRoots(
+    effectiveDefaultPageProps.headerAst,
+    headerFooterRoots,
+  );
+  collectHeaderFooterRoots(
+    effectiveDefaultPageProps.footerAst,
+    headerFooterRoots,
+  );
   for (const sec of sections) {
     collectHeaderFooterRoots(sec.props?.headerAst, headerFooterRoots);
     collectHeaderFooterRoots(sec.props?.footerAst, headerFooterRoots);

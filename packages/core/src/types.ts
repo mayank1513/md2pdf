@@ -97,6 +97,8 @@ export interface HeaderFooterStyleOptions {
   textColor?: string;
   /** Whether links in header/footer should be underlined. @default `true` */
   underlineLinks?: boolean;
+  /** Enable right-to-left direction on header/footer content. @default `false` */
+  rtl?: boolean;
 }
 
 /**
@@ -115,6 +117,33 @@ export interface TocOptions {
  * How Markdown `thematicBreak` (`---`) is rendered (mirrors `@m2d/core`).
  */
 export type ThematicBreakMode = "hr" | "pageBreak" | "sectionBreak";
+
+export interface ThematicBreakHrConfig {
+  mode?: "hr";
+  /** Optional divider content string or raw Typst markup. */
+  content?: string;
+}
+
+export interface ThematicBreakPageBreakConfig {
+  mode: "pageBreak";
+  /** Target page parity (`"odd"` / `"even"` maps to section break parity; `"next"` emits `#pagebreak()`). */
+  to?: "next" | "odd" | "even";
+}
+
+export type ThematicBreakSectionBreakConfig = {
+  mode: "sectionBreak";
+} & ISectionProps;
+
+export type ThematicBreakConfig =
+  | ThematicBreakMode
+  | ThematicBreakHrConfig
+  | ThematicBreakPageBreakConfig
+  | ThematicBreakSectionBreakConfig;
+
+export type ResolvedThematicBreak =
+  | ({ mode: "hr" } & Omit<ThematicBreakHrConfig, "mode">)
+  | ({ mode: "pageBreak" } & Omit<ThematicBreakPageBreakConfig, "mode">)
+  | ({ mode: "sectionBreak" } & Omit<ThematicBreakSectionBreakConfig, "mode">);
 
 export interface ISectionProps {
   /** Paper size: "a4", "us-letter", "a5", etc. Default: "a4" */
@@ -158,8 +187,10 @@ export interface ISectionProps {
   footerStyle?: HeaderFooterStyleOptions | false;
   /** Emit a native Typst `#outline(...)` table of contents at the start of this section */
   toc?: boolean | TocOptions;
-  /** How Markdown `thematicBreak` (`---`) is rendered (`"hr" | "pageBreak" | "sectionBreak"`). @default `"hr"` */
-  thematicBreak?: ThematicBreakMode;
+  /** How Markdown `thematicBreak` (`---`) is rendered (`"hr" | "pageBreak" | "sectionBreak"` or config object). @default `"hr"` */
+  thematicBreak?: ThematicBreakConfig;
+  /** When `true`, YAML/TOML frontmatter header/footer and `defaultSectionProps` override caller-supplied `sectionProps`. @default `false` */
+  preferFrontmatter?: boolean;
   /** Number of layout columns (default: 1) */
   columns?: number;
   /** Whether to promote the first H1 heading as document title if title is unset */

@@ -82,15 +82,18 @@ export const resolveRemarkSectionProps = (
     value: string,
     format: "yaml" | "toml",
   ) => Record<string, unknown>,
+  preferFrontmatter = Boolean(sectionProps.preferFrontmatter),
 ): Omit<RemarkSectionProps, "headerMarkdown" | "footerMarkdown"> => {
   let frontmatterHeader: unknown;
   let frontmatterFooter: unknown;
   const needsHeader =
-    sectionProps.headerAst === undefined &&
-    sectionProps.headerMarkdown === undefined;
+    preferFrontmatter ||
+    (sectionProps.headerAst === undefined &&
+      sectionProps.headerMarkdown === undefined);
   const needsFooter =
-    sectionProps.footerAst === undefined &&
-    sectionProps.footerMarkdown === undefined;
+    preferFrontmatter ||
+    (sectionProps.footerAst === undefined &&
+      sectionProps.footerMarkdown === undefined);
 
   if (needsHeader || needsFooter) {
     const rawFirst = node.children?.[0];
@@ -112,20 +115,22 @@ export const resolveRemarkSectionProps = (
     }
   }
 
-  const headerAst =
+  const parsedFrontmatterHeader =
+    frontmatterHeader !== undefined
+      ? parseMarkdownToHeaderFooterAst(parseFn, frontmatterHeader)
+      : undefined;
+  const parsedFrontmatterFooter =
+    frontmatterFooter !== undefined
+      ? parseMarkdownToHeaderFooterAst(parseFn, frontmatterFooter)
+      : undefined;
+  const callerHeaderAst =
     sectionProps.headerAst !== undefined
       ? sectionProps.headerAst
-      : parseMarkdownToHeaderFooterAst(
-          parseFn,
-          sectionProps.headerMarkdown ?? frontmatterHeader,
-        );
-  const footerAst =
+      : parseMarkdownToHeaderFooterAst(parseFn, sectionProps.headerMarkdown);
+  const callerFooterAst =
     sectionProps.footerAst !== undefined
       ? sectionProps.footerAst
-      : parseMarkdownToHeaderFooterAst(
-          parseFn,
-          sectionProps.footerMarkdown ?? frontmatterFooter,
-        );
+      : parseMarkdownToHeaderFooterAst(parseFn, sectionProps.footerMarkdown);
 
   const {
     headerMarkdown: _,
@@ -135,8 +140,12 @@ export const resolveRemarkSectionProps = (
 
   return {
     ...restSectionProps,
-    headerAst,
-    footerAst,
+    headerAst: preferFrontmatter
+      ? (parsedFrontmatterHeader ?? callerHeaderAst)
+      : (callerHeaderAst ?? parsedFrontmatterHeader),
+    footerAst: preferFrontmatter
+      ? (parsedFrontmatterFooter ?? callerFooterAst)
+      : (callerFooterAst ?? parsedFrontmatterFooter),
   };
 };
 

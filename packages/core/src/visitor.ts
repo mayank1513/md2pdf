@@ -463,9 +463,18 @@ export const createBlockProcessor = (
       }
 
       case "thematicBreak": {
-        const mode = context.pageProps?.thematicBreak ?? "hr";
+        const raw = context.pageProps?.thematicBreak ?? "hr";
+        const mode = typeof raw === "string" ? raw : (raw.mode ?? "hr");
         if (mode === "pageBreak" || mode === "sectionBreak") {
           return `#pagebreak()\n\n`;
+        }
+        if (
+          typeof raw === "object" &&
+          raw.mode !== "pageBreak" &&
+          raw.mode !== "sectionBreak" &&
+          raw.content
+        ) {
+          return `#align(center)[${raw.content}]\n\n`;
         }
         return `#line(length: 100%)\n\n`;
       }

@@ -56,6 +56,12 @@ export interface PdfExportOptions<T extends OutputType = OutputType> {
    * @default "uint8array"
    */
   outputType?: T;
+
+  /**
+   * When `true`, extract Markdown content (with preserved frontmatter) instead of converting `JSONContent` directly.
+   * @default false
+   */
+  preferMarkdown?: boolean;
 }
 
 /**
@@ -223,9 +229,16 @@ export const setPdfContent = (
 /**
  * Resolves a `TiptapInput` (Editor instance or `JSONContent`) into an MDAST `Root`.
  */
-const resolveInputToMdast = (input: TiptapInput): Root => {
+const resolveInputToMdast = (
+  input: TiptapInput,
+  preferMarkdown = false,
+): Root => {
   if (!input || typeof input !== "object") {
     return { type: "root", children: [] };
+  }
+
+  if (preferMarkdown) {
+    return textToBasicMdast(getEditorContent(input));
   }
 
   const maybeEditor = input as { getJSON?: () => JSONContent };
@@ -265,7 +278,7 @@ export const tiptapToTypst = async (
   options?: PdfExportOptions,
   defaultOptions?: PdfExtensionOptions,
 ): Promise<string> => {
-  const ast = resolveInputToMdast(input);
+  const ast = resolveInputToMdast(input, options?.preferMarkdown);
   const { pdfProps, sectionProps } = mergeExportProps(options, defaultOptions);
   return toTypst(ast, pdfProps, sectionProps);
 };
@@ -278,7 +291,7 @@ export const tiptapToPdf = async <T extends OutputType = "uint8array">(
   options?: PdfExportOptions<T>,
   defaultOptions?: PdfExtensionOptions,
 ): Promise<OutputTypeMap[T]> => {
-  const ast = resolveInputToMdast(input);
+  const ast = resolveInputToMdast(input, options?.preferMarkdown);
   const { pdfProps, sectionProps } = mergeExportProps(options, defaultOptions);
   const outputType = (options?.outputType ?? "uint8array") as T;
   return toPdf(ast, pdfProps, sectionProps, outputType);

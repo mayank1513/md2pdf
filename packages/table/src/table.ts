@@ -321,9 +321,14 @@ const renderTypstTable = (
     autoCfg.autoResize &&
     colCount >= autoCfg.resizeThreshold;
 
-  const effectiveInset = shouldScale ? "(x: 3pt, y: 4pt)" : options.inset;
+  const effectiveInset =
+    shouldScale && sectionOrientation !== "landscape"
+      ? "(x: 3pt, y: 4pt)"
+      : options.inset;
   const effectiveColumnWidths =
-    shouldScale && options.columnWidths === "1fr"
+    shouldScale &&
+    sectionOrientation !== "landscape" &&
+    options.columnWidths === "1fr"
       ? "auto"
       : options.columnWidths;
 

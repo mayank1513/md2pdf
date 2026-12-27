@@ -314,7 +314,7 @@ describe("@m2p/table", () => {
     expect(typst).toContain("[A],");
   });
 
-  test("uses auto column widths for wide tables even inside landscape sections", async () => {
+  test("keeps 1fr column widths for wide tables inside landscape sections", async () => {
     const cols = Array.from({ length: 10 }, (_, idx) => ({
       type: "tableCell" as const,
       children: [{ type: "text" as const, value: `C${idx}` }],
@@ -337,6 +337,6 @@ describe("@m2p/table", () => {
         plugins: [tablePlugin()],
       },
     );
-    expect(typst).toContain("columns: (auto, auto, auto,");
+    expect(typst).toContain("columns: (1fr, 1fr, 1fr,");
   });
 });

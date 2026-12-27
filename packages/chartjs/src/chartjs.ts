@@ -199,7 +199,11 @@ export const chartjsPlugin = (
               return;
             }
             applyFailureFallback();
-          } catch {
+          } catch (err) {
+            console.warn(
+              `[@m2p/chartjs] Failed to render chart (${node.lang ?? "chart"}):`,
+              err,
+            );
             applyFailureFallback();
           }
         }),

@@ -492,6 +492,19 @@ export const buildSectionProps = (
     }
   }
 
+  if (rawConfig["rtl"] !== undefined) {
+    if (typeof rawConfig["rtl"] === "boolean") {
+      props.rtl = rawConfig["rtl"];
+    } else {
+      onError?.(
+        new Error(
+          `Invalid rtl "${String(rawConfig["rtl"])}"; expected boolean.`,
+        ),
+        String(rawConfig["rtl"]),
+      );
+    }
+  }
+
   const headerAst = resolveHeaderFooterAst(
     rawConfig["header"],
     "header",

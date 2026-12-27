@@ -403,6 +403,11 @@ export const buildSectionPageDirectives = (
   if (props.columns && props.columns > 1) {
     directives += `#set page(columns: ${props.columns})\n`;
   }
+  if (props.rtl) {
+    directives += `#set text(dir: rtl)\n`;
+  } else {
+    directives += `#set text(dir: ltr)\n`;
+  }
 
   return directives;
 };
@@ -469,10 +474,14 @@ export const toSection = async (
 
   if (isContinuous) {
     const body = `${tocPrefix}${content}`;
+    let wrapped = body;
     if (sectionProps.columns && sectionProps.columns > 1) {
-      return `#columns(${sectionProps.columns})[\n${body.trimEnd()}\n]\n\n`;
+      wrapped = `#columns(${sectionProps.columns})[\n${wrapped.trimEnd()}\n]\n\n`;
     }
-    return body;
+    if (sectionProps.rtl) {
+      return `#[#set text(dir: rtl)\n${wrapped.trimEnd()}\n]\n\n`;
+    }
+    return wrapped;
   }
 
   const pageDirectives = buildSectionPageDirectives(sectionProps, visitor);

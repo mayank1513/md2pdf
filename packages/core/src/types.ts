@@ -193,6 +193,8 @@ export interface ISectionProps {
   preferFrontmatter?: boolean;
   /** Number of layout columns (default: 1) */
   columns?: number;
+  /** Render section body text right-to-left (`#set text(dir: rtl)`). @default `false` */
+  rtl?: boolean;
   /** Whether to promote the first H1 heading as document title if title is unset */
   useTitle?: boolean;
   /** Adaptive layout preset or options for overflowing tables/diagrams (`"rotate" | "fit" | "full" | false | AutoLayoutOptions`). */

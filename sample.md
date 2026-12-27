@@ -3,7 +3,7 @@
 title: "Markdown Syntax Showcase"
 description: "A comprehensive reference document demonstrating all Markdown and extended MDAST syntax supported by md2pdf."
 author: "Mayank Kumar Chaudhari"
-date: "2026-12-18"
+date: "2026-12-27"
 header: "![md2pdf](https://raw.githubusercontent.com/md2pdf/md2pdf/main/apps/web/public/logo.png)\t**md2pdf** — Publication-Grade Markdown to PDF"
 footer: "with 💖 by [Mayank Kumar Chaudhari](https://mayankchaudhari.com) • Page %page% of %pages%"
 categories: [Markdown, PDF, Typst, Syntax, Reference]
@@ -190,7 +190,8 @@ export const createDistributedEnterpriseDocumentPipelineConfig = (
   workspaceId,
   environment,
   concurrencyLimit,
-  telemetryEndpoint: "https://telemetry.md2docx.example.com/v2/ingest/events/and/something/very/very/long/here",
+  telemetryEndpoint:
+    "https://telemetry.md2docx.example.com/v2/ingest/events/and/something/very/very/long/here/ingest/events/and/something/very/very/long/here",
   retryPolicy: { maxAttempts: 5, backoffMs: 250 },
 });
 ```
@@ -860,6 +861,32 @@ type: continuous
 
 This content continues on the same page (`type: continuous`) before returning to trailing default layout.
 
+```section
+columns: 2
+type: continuous
+```
+
+### Multi-Column Layout (`columns: 2`)
+
+This continuous section flows across **two balanced columns**, ideal for executive summaries, glossaries, or dense reference notes.
+
+- **Columnar Flow:** Automatically maps `columns: 2` to `section.properties.column.count = 2`.
+- **Inherited Margins:** Retains the active page dimensions while splitting body content into side-by-side columns.
+
+```section
+rtl: true
+```
+
+### Right-to-Left Section (`rtl: true`)
+
+مرحبا بكم في **md2docx** — محرك تحويل Markdown إلى مستندات Word أصلية مع دعم كامل للنصوص من اليمين إلى اليسار (`bidirectional: true`).
+
+- يدعم الفقرات والعناوين والقوائم باللغة العربية والعبرية والفارسية.
+- يحافظ على تنسيق **النص الغامق** و`الكود المضمن` داخل الاتجاه من اليمين إلى اليسار.
+
+```section end
+```
+
 ### Wide Telemetry Matrix (Auto-Layout Candidate)
 
 > Enable `autoLayout: { enabled: true, autoScaleFont: true, autoRotate: true, autoResize: true }` (via `docxProps.autoLayout` or `tablePlugin({ layout })`) to automatically scale font size, rotate to Landscape, or resize to A3 when a table exceeds the printable width.
@@ -1009,4 +1036,4 @@ callback = "currency"
 
 ---
 
-<p align="center"><em>Markdown Syntax Showcase — Prepared for md2docx Monorepo</em></p>
+<p align="center"><em>Markdown Syntax Showcase — Prepared for md2pdf Monorepo</em></p>

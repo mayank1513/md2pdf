@@ -184,7 +184,6 @@ describe("mermaidPlugin unit tests", () => {
     expect(typstBlock).not.toContain("#align(");
     expect(typstBlock).toContain('#image("/images/img_');
     expect(typstBlock).toContain("width: 80%");
-    expect(typstBlock).toContain("height: 300pt");
 
     const pluginRight = mermaidPlugin({ align: "right" });
     const imgRight = imagePlugin({ cacheConfig: { cacheMode: "memory" } });

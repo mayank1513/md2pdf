@@ -84,9 +84,9 @@
     "visualization"
   ],
   "dependencies": {
-    "@m2d/cache": "^2.0.0",
+    "@m2d/cache": "^2.0.1",
     "@m2p/core": "workspace:*",
-    "chart.js": "^4.6.3",
+    "chart.js": "^4.6.4",
     "smol-toml": "^1.9.1"
   }
 }

@@ -28,7 +28,7 @@
     "docs": "node --experimental-strip-types ./tooling/scripts/generate-api-docs.ts"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.11",
+    "@biomejs/biome": "2.6.12",
     "@changesets/changelog-github": "^2.0.1",
     "@changesets/cli": "^3.2.0",
     "@commitlint/cli": "^21.3.0",
@@ -39,15 +39,15 @@
     "@types/node": "^26.6.12",
     "@types/sharp": "^0.32.0",
     "@vitest/coverage-v8": "^5.1.2",
-    "commitizen": "^6.1.0",
+    "commitizen": "^6.1.1",
     "cz-conventional-changelog": "^6.1.3",
     "envinfo": "^7.21.0",
     "happy-dom": "^21.0.4",
     "husky": "^9.1.7",
-    "jscpd": "^5.4.3",
+    "jscpd": "^5.4.4",
     "plop": "^4.0.5",
     "sharp": "^0.35.6",
-    "turbo": "^2.11.15",
+    "turbo": "^2.11.17",
     "typedoc": "^0.28.20",
     "typedoc-plugin-markdown": "^4.14.1",
     "vitest": "^5.1.2"

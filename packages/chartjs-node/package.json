@@ -84,11 +84,11 @@
     "canvas"
   ],
   "dependencies": {
-    "@m2d/cache": "^2.0.0",
+    "@m2d/cache": "^2.0.1",
     "@m2p/chartjs": "workspace:*",
     "@m2p/core": "workspace:*",
     "@napi-rs/canvas": "^1.2.1",
-    "chart.js": "^4.6.3",
+    "chart.js": "^4.6.4",
     "smol-toml": "^1.9.1"
   }
 }

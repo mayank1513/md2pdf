@@ -16,13 +16,14 @@ import type { IMermaidPluginOptions } from "./types";
 
 const NAMESPACE = "m2p-mmd";
 
-const defaultMermaidConfig: MermaidConfig = {
+const defaultMermaidConfig = {
   fontFamily: "sans-serif",
   suppressErrorRendering: true,
+  // Backward compatibility for Mermaid v10-v12 peerDependencies (removed in v13, which draws SVG text natively)
   htmlLabels: false,
-  securityLevel: "loose",
   flowchart: { htmlLabels: false },
-};
+  securityLevel: "loose",
+} as MermaidConfig;
 
 /**
  * Creates the `@m2p/mermaid` plugin for compiling Markdown Mermaid diagrams into vector Typst PDFs.

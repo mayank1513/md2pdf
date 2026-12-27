@@ -84,6 +84,6 @@
   ],
   "dependencies": {
     "@m2p/core": "workspace:*",
-    "tex2typst": "^0.6.2"
+    "tex2typst": "^0.6.3"
   }
 }

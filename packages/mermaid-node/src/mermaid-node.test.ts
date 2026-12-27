@@ -304,22 +304,38 @@ describe("mermaidPlugin (@m2p/mermaid-node)", () => {
       ],
     });
 
+    const failingRenderer = async () => {
+      throw new Error("Render failed");
+    };
+
     // "code" fallback (default) leaves node as code so core/codePlugin renders it
-    const codePlugin = mermaidPlugin({ fallbackMode: "code" });
+    const codePlugin = mermaidPlugin({
+      fallbackMode: "code",
+      renderer: failingRenderer,
+      cache: false,
+    });
     const astCode = mkBrokenAst();
     await codePlugin.preprocess?.(astCode, {} as any);
     expect(astCode.children[0].type).toBe("mermaidFallbackBanner");
     expect(astCode.children[1].type).toBe("code");
 
     // "empty" fallback drops the diagram content (empty paragraph)
-    const emptyPlugin = mermaidPlugin({ fallbackMode: "empty" });
+    const emptyPlugin = mermaidPlugin({
+      fallbackMode: "empty",
+      renderer: failingRenderer,
+      cache: false,
+    });
     const astEmpty = mkBrokenAst();
     await emptyPlugin.preprocess?.(astEmpty, {} as any);
     expect((astEmpty.children[0] as Paragraph).type).toBe("paragraph");
     expect((astEmpty.children[0] as Paragraph).children).toHaveLength(0);
 
     // "error" fallback emits styled error text node
-    const errorPlugin = mermaidPlugin({ fallbackMode: "error" });
+    const errorPlugin = mermaidPlugin({
+      fallbackMode: "error",
+      renderer: failingRenderer,
+      cache: false,
+    });
     const astError = mkBrokenAst();
     await errorPlugin.preprocess?.(astError, {} as any);
     const errP = astError.children[0] as Paragraph;

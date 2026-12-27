@@ -293,13 +293,13 @@ describe("mermaidPlugin (@m2p/mermaid-node)", () => {
   });
 
   it("handles fallbackMode: 'code', 'empty', and 'error' on render failure", async () => {
-    const mkBrokenAst = (): Root => ({
+    const mkBrokenAst = (suffix = ""): Root => ({
       type: "root",
       children: [
         {
           type: "code",
           lang: "mermaid",
-          value: "invalid-mermaid-syntax",
+          value: `invalid-mermaid-syntax-${suffix}-${Date.now()}`,
         },
       ],
     });
@@ -312,7 +312,7 @@ describe("mermaidPlugin (@m2p/mermaid-node)", () => {
     const codePlugin = mermaidPlugin({
       fallbackMode: "code",
       renderer: failingRenderer,
-      cache: false,
+      cache: new Map(),
     });
     const astCode = mkBrokenAst();
     await codePlugin.preprocess?.(astCode, {} as any);
@@ -323,7 +323,7 @@ describe("mermaidPlugin (@m2p/mermaid-node)", () => {
     const emptyPlugin = mermaidPlugin({
       fallbackMode: "empty",
       renderer: failingRenderer,
-      cache: false,
+      cache: new Map(),
     });
     const astEmpty = mkBrokenAst();
     await emptyPlugin.preprocess?.(astEmpty, {} as any);
@@ -334,7 +334,7 @@ describe("mermaidPlugin (@m2p/mermaid-node)", () => {
     const errorPlugin = mermaidPlugin({
       fallbackMode: "error",
       renderer: failingRenderer,
-      cache: false,
+      cache: new Map(),
     });
     const astError = mkBrokenAst();
     await errorPlugin.preprocess?.(astError, {} as any);

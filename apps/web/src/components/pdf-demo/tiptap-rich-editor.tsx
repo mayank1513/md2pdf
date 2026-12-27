@@ -1,13 +1,8 @@
 "use client";
 
 import type { ISectionProps, Root } from "@m2p/core";
-import { resolvePlugins } from "@m2p/remark-pdf";
-import {
-  getPdfMarkdown,
-  PdfExtension,
-  setPdfContent,
-  tiptapToPdf,
-} from "@m2p/tiptap";
+import { md2pdf } from "@m2p/md2pdf";
+import { getPdfMarkdown, PdfExtension, setPdfContent } from "@m2p/tiptap";
 import { applyAllFixesToEditor, PromptShield } from "@promptshield/tiptap";
 import { Markdown } from "@tiptap/markdown";
 import { EditorContent, useEditor } from "@tiptap/react";
@@ -172,22 +167,22 @@ export const TiptapRichEditor = ({
         hfProps.footerTypst = false;
       }
 
-      const blob = await tiptapToPdf(editor, {
-        outputType: "blob",
-        pdfProps: {
+      const blob = await md2pdf(
+        getPdfMarkdown(editor),
+        {
           title: "md2pdf Tiptap Export",
           font: { assets: ["text", "emoji"] },
           shadowFiles,
         },
-        sectionProps: {
+        {
           paper,
           margin,
           orientation,
           columns,
           ...hfProps,
-          plugins: resolvePlugins(),
         },
-      });
+        "blob",
+      );
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;

@@ -94,7 +94,7 @@ const fetchCachedFontBytes = async (
 };
 
 const loadBrowserFonts = async (
-  preset: FontPreset = "lato",
+  preset: FontPreset = "libertinus",
 ): Promise<Uint8Array[] | undefined> => {
   const existing = cachedFontMap.get(preset);
   if (existing) return existing;
@@ -346,7 +346,7 @@ export const usePdfDemo = () => {
     "portrait",
   );
   const [columns, setColumns] = useState(1);
-  const [fontPreset, setFontPreset] = useState<FontPreset>("arial");
+  const [fontPreset, setFontPreset] = useState<FontPreset>("libertinus");
   const [fontSize, setFontSize] = useState("12pt");
   const [lineHeight, setLineHeight] = useState("0.65em");
   const [paragraphSpacing, setParagraphSpacing] = useState("1em");
@@ -553,7 +553,7 @@ export const usePdfDemo = () => {
     setMargin("2.54cm");
     setOrientation("portrait");
     setColumns(1);
-    setFontPreset("arial");
+    setFontPreset("libertinus");
     setFontSize("12pt");
     setLineHeight("0.65em");
     setParagraphSpacing("1em");

@@ -1,0 +1,12 @@
+{
+  "title": "@m2p/mermaid-pele",
+  "description": "",
+  "tagLine": "",
+  "lastModified": "2026-12-28T06:36:29.315Z",
+  "version": "0.1.0",
+  "root": true,
+  "icon": "LibraryBig",
+  "pages": [
+    "v0"
+  ]
+}

@@ -1,0 +1,40 @@
+[**mdast2pdf**](../index.mdx)
+
+***
+
+[mdast2pdf](../index.mdx) / resolveRemarkSectionProps
+
+# Function: resolveRemarkSectionProps()
+
+> **resolveRemarkSectionProps**(`node`, `sectionProps`, `parseFn`, `parseFrontmatterFn`, `preferFrontmatter?`): `Omit`\<[`RemarkSectionProps`](../interfaces/RemarkSectionProps.mdx), `"headerMarkdown"` \| `"footerMarkdown"`\>
+
+Defined in: [packages/core/src/section.ts:77](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/section.ts#L77)
+
+Resolves `headerAst` and `footerAst` for remark PDF compilers from caller
+`headerMarkdown`/`footerMarkdown` or YAML/TOML frontmatter `header`/`footer`.
+
+## Parameters
+
+### node
+
+[`Root`](../interfaces/Root.mdx)
+
+### sectionProps
+
+[`RemarkSectionProps`](../interfaces/RemarkSectionProps.mdx)
+
+### parseFn
+
+((`md`) => [`Root`](../interfaces/Root.mdx)) \| `undefined`
+
+### parseFrontmatterFn
+
+(`value`, `format`) => `Record`\<`string`, `unknown`\>
+
+### preferFrontmatter?
+
+`boolean` = `...`
+
+## Returns
+
+`Omit`\<[`RemarkSectionProps`](../interfaces/RemarkSectionProps.mdx), `"headerMarkdown"` \| `"footerMarkdown"`\>

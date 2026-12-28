@@ -2,8 +2,8 @@
   "title": "@m2p/html",
   "description": "HTML to Typst / PDF Plugin",
   "tagLine": "MDAST to PDF (Typst) plugin for converting embedded block and inline HTML elements, tables, lists, images, and comments into clean Typst markup.",
-  "lastModified": "2026-12-17T13:24:34.722Z",
-  "version": "0.1.4",
+  "lastModified": "2026-12-28T06:36:29.300Z",
+  "version": "0.1.5",
   "root": true,
   "icon": "Code",
   "pages": [

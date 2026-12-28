@@ -1,6 +1,6 @@
 {
   "title": "HeaderMarkdown",
-  "editURL": "https://github.com/md2pdf/md2pdf/blob/main/packages/remark-pdf/src/remark-pdf.ts#L35",
-  "commitHash": "2ad752c7f3d7468befdb25a6e9a26aa20b726fe4",
-  "lastModified": "2026-12-14T06:37:30.171Z"
+  "editURL": "https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/section.ts#L40",
+  "commitHash": "b9603b8f69de81a38161e404b9ef5b0a248e5852",
+  "lastModified": "2026-12-28T06:36:29.519Z"
 }

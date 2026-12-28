@@ -6,10 +6,7 @@
 
 # Interface: RemarkSectionProps
 
-Defined in: [remark-pdf/src/remark-pdf.ts:44](https://github.com/md2pdf/md2pdf/blob/main/packages/remark-pdf/src/remark-pdf.ts#L44)
-
-Section-level properties accepted by `remarkPdf`, extending `@m2p/core`'s `ISectionProps`
-with convenience `headerMarkdown` and `footerMarkdown` options.
+Defined in: [core/src/section.ts:43](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/section.ts#L43)
 
 ## Extends
 
@@ -21,7 +18,7 @@ with convenience `headerMarkdown` and `footerMarkdown` options.
 
 > `optional` **autoLayout?**: `AutoLayoutConfig`
 
-Defined in: [core/src/types.ts:125](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L125)
+Defined in: [core/src/types.ts:201](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L201)
 
 Adaptive layout preset or options for overflowing tables/diagrams (`"rotate" | "fit" | "full" | false | AutoLayoutOptions`).
 
@@ -35,7 +32,7 @@ Adaptive layout preset or options for overflowing tables/diagrams (`"rotate" | "
 
 > `optional` **columns?**: `number`
 
-Defined in: [core/src/types.ts:121](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L121)
+Defined in: [core/src/types.ts:195](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L195)
 
 Number of layout columns (default: 1)
 
@@ -49,7 +46,7 @@ Number of layout columns (default: 1)
 
 > `optional` **fill?**: `string`
 
-Defined in: [core/src/types.ts:103](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L103)
+Defined in: [core/src/types.ts:167](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L167)
 
 Page background fill color (e.g. "#ffffff", "rgb(\"#f8fafc\")", or "none")
 
@@ -63,7 +60,7 @@ Page background fill color (e.g. "#ffffff", "rgb(\"#f8fafc\")", or "none")
 
 > `optional` **footerAst?**: `false` \| `FooterAst`
 
-Defined in: [core/src/types.ts:115](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L115)
+Defined in: [core/src/types.ts:179](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L179)
 
 Pre-parsed MDAST Root for section footers (matches md2docx), or false to suppress
 
@@ -77,7 +74,7 @@ Pre-parsed MDAST Root for section footers (matches md2docx), or false to suppres
 
 > `optional` **footerDescent?**: `number` \| `TypstLength`
 
-Defined in: [core/src/types.ts:111](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L111)
+Defined in: [core/src/types.ts:175](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L175)
 
 Space between footer and main body (e.g. "12pt")
 
@@ -91,9 +88,21 @@ Space between footer and main body (e.g. "12pt")
 
 > `optional` **footerMarkdown?**: [`FooterMarkdown`](../type-aliases/FooterMarkdown.mdx)
 
-Defined in: [remark-pdf/src/remark-pdf.ts:48](https://github.com/md2pdf/md2pdf/blob/main/packages/remark-pdf/src/remark-pdf.ts#L48)
+Defined in: [core/src/section.ts:45](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/section.ts#L45)
 
-Markdown string (or `{ default?, first?, even? }`) parsed into `footerAst` via Unified's `this.parse`.
+***
+
+### footerStyle?
+
+> `optional` **footerStyle?**: `false` \| `HeaderFooterStyleOptions`
+
+Defined in: [core/src/types.ts:187](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L187)
+
+Styling options for footerAst (divider border, padding, color), or `false` for unstyled raw markup
+
+#### Inherited from
+
+[`ISectionProps`](ISectionProps.mdx).[`footerStyle`](ISectionProps.mdx#footerstyle)
 
 ***
 
@@ -101,7 +110,7 @@ Markdown string (or `{ default?, first?, even? }`) parsed into `footerAst` via U
 
 > `optional` **footerTypst?**: `false` \| `FooterTypst`
 
-Defined in: [core/src/types.ts:119](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L119)
+Defined in: [core/src/types.ts:183](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L183)
 
 Explicit raw Typst footer expression or \{ default, first, even \} targets, or false to suppress
 
@@ -115,7 +124,7 @@ Explicit raw Typst footer expression or \{ default, first, even \} targets, or f
 
 > `optional` **headerAscent?**: `number` \| `TypstLength`
 
-Defined in: [core/src/types.ts:109](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L109)
+Defined in: [core/src/types.ts:173](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L173)
 
 Space between header and main body (e.g. "12pt")
 
@@ -129,7 +138,7 @@ Space between header and main body (e.g. "12pt")
 
 > `optional` **headerAst?**: `false` \| `HeaderAst`
 
-Defined in: [core/src/types.ts:113](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L113)
+Defined in: [core/src/types.ts:177](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L177)
 
 Pre-parsed MDAST Root for section headers (matches md2docx), or false to suppress
 
@@ -143,9 +152,21 @@ Pre-parsed MDAST Root for section headers (matches md2docx), or false to suppres
 
 > `optional` **headerMarkdown?**: [`HeaderMarkdown`](../type-aliases/HeaderMarkdown.mdx)
 
-Defined in: [remark-pdf/src/remark-pdf.ts:46](https://github.com/md2pdf/md2pdf/blob/main/packages/remark-pdf/src/remark-pdf.ts#L46)
+Defined in: [core/src/section.ts:44](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/section.ts#L44)
 
-Markdown string (or `{ default?, first?, even? }`) parsed into `headerAst` via Unified's `this.parse`.
+***
+
+### headerStyle?
+
+> `optional` **headerStyle?**: `false` \| `HeaderFooterStyleOptions`
+
+Defined in: [core/src/types.ts:185](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L185)
+
+Styling options for headerAst (divider border, padding, color), or `false` for unstyled raw markup
+
+#### Inherited from
+
+[`ISectionProps`](ISectionProps.mdx).[`headerStyle`](ISectionProps.mdx#headerstyle)
 
 ***
 
@@ -153,7 +174,7 @@ Markdown string (or `{ default?, first?, even? }`) parsed into `headerAst` via U
 
 > `optional` **headerTypst?**: `false` \| `HeaderTypst`
 
-Defined in: [core/src/types.ts:117](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L117)
+Defined in: [core/src/types.ts:181](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L181)
 
 Explicit raw Typst header expression or \{ default, first, even \} targets, or false to suppress
 
@@ -167,7 +188,7 @@ Explicit raw Typst header expression or \{ default, first, even \} targets, or f
 
 > `optional` **height?**: `number` \| `TypstLength`
 
-Defined in: [core/src/types.ts:90](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L90)
+Defined in: [core/src/types.ts:154](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L154)
 
 Custom page height (e.g. "297mm", "11in", 800). Overrides paper height when set.
 
@@ -181,7 +202,7 @@ Custom page height (e.g. "297mm", "11in", 800). Overrides paper height when set.
 
 > `optional` **margin?**: `string` \| \{ `bottom?`: `string`; `left?`: `string`; `right?`: `string`; `top?`: `string`; \}
 
-Defined in: [core/src/types.ts:94](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L94)
+Defined in: [core/src/types.ts:158](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L158)
 
 Margin specification in points, cm, or mm. E.g. "2.5cm" or \{ top: "2cm", ... \}
 
@@ -195,7 +216,7 @@ Margin specification in points, cm, or mm. E.g. "2.5cm" or \{ top: "2cm", ... \}
 
 > `optional` **numbering?**: `string` \| `null`
 
-Defined in: [core/src/types.ts:105](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L105)
+Defined in: [core/src/types.ts:169](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L169)
 
 Page numbering format (e.g. "1 / 1", "i"), or null to suppress numbering
 
@@ -209,7 +230,7 @@ Page numbering format (e.g. "1 / 1", "i"), or null to suppress numbering
 
 > `optional` **orientation?**: `"portrait"` \| `"landscape"`
 
-Defined in: [core/src/types.ts:92](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L92)
+Defined in: [core/src/types.ts:156](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L156)
 
 Page orientation. Default: "portrait"
 
@@ -223,7 +244,7 @@ Page orientation. Default: "portrait"
 
 > `optional` **pageBreak?**: `"next"` \| `"odd"` \| `"even"` \| `"none"`
 
-Defined in: [core/src/types.ts:107](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L107)
+Defined in: [core/src/types.ts:171](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L171)
 
 Section page-break behavior before this section. Default: "next"
 
@@ -237,7 +258,7 @@ Section page-break behavior before this section. Default: "next"
 
 > `optional` **paper?**: `string`
 
-Defined in: [core/src/types.ts:86](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L86)
+Defined in: [core/src/types.ts:150](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L150)
 
 Paper size: "a4", "us-letter", "a5", etc. Default: "a4"
 
@@ -251,7 +272,7 @@ Paper size: "a4", "us-letter", "a5", etc. Default: "a4"
 
 > `optional` **plugins?**: `IPlugin`[]
 
-Defined in: [core/src/types.ts:127](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L127)
+Defined in: [core/src/types.ts:203](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L203)
 
 Page or section level plugins
 
@@ -261,11 +282,79 @@ Page or section level plugins
 
 ***
 
+### preferFrontmatter?
+
+> `optional` **preferFrontmatter?**: `boolean`
+
+Defined in: [core/src/types.ts:193](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L193)
+
+When `true`, YAML/TOML frontmatter header/footer and `defaultSectionProps` override caller-supplied `sectionProps`.
+
+#### Default
+
+`false`
+
+#### Inherited from
+
+[`ISectionProps`](ISectionProps.mdx).[`preferFrontmatter`](ISectionProps.mdx#preferfrontmatter)
+
+***
+
+### rtl?
+
+> `optional` **rtl?**: `boolean`
+
+Defined in: [core/src/types.ts:197](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L197)
+
+Render section body text right-to-left (`#set text(dir: rtl)`).
+
+#### Default
+
+`false`
+
+#### Inherited from
+
+[`ISectionProps`](ISectionProps.mdx).[`rtl`](ISectionProps.mdx#rtl)
+
+***
+
+### thematicBreak?
+
+> `optional` **thematicBreak?**: `ThematicBreakConfig`
+
+Defined in: [core/src/types.ts:191](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L191)
+
+How Markdown `thematicBreak` (`---`) is rendered (`"hr" | "pageBreak" | "sectionBreak"` or config object).
+
+#### Default
+
+`"hr"`
+
+#### Inherited from
+
+[`ISectionProps`](ISectionProps.mdx).[`thematicBreak`](ISectionProps.mdx#thematicbreak)
+
+***
+
+### toc?
+
+> `optional` **toc?**: `boolean` \| `TocOptions`
+
+Defined in: [core/src/types.ts:189](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L189)
+
+Emit a native Typst `#outline(...)` table of contents at the start of this section
+
+#### Inherited from
+
+[`ISectionProps`](ISectionProps.mdx).[`toc`](ISectionProps.mdx#toc)
+
+***
+
 ### useTitle?
 
 > `optional` **useTitle?**: `boolean`
 
-Defined in: [core/src/types.ts:123](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L123)
+Defined in: [core/src/types.ts:199](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L199)
 
 Whether to promote the first H1 heading as document title if title is unset
 
@@ -279,7 +368,7 @@ Whether to promote the first H1 heading as document title if title is unset
 
 > `optional` **width?**: `number` \| `TypstLength`
 
-Defined in: [core/src/types.ts:88](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L88)
+Defined in: [core/src/types.ts:152](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L152)
 
 Custom page width (e.g. "210mm", "8.5in", 600). Overrides paper width when set.
 

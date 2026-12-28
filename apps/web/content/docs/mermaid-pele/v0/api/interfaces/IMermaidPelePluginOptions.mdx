@@ -1,0 +1,219 @@
+[**@m2p/mermaid-pele**](../index.mdx)
+
+***
+
+[@m2p/mermaid-pele](../index.mdx) / IMermaidPelePluginOptions
+
+# Interface: IMermaidPelePluginOptions
+
+Defined in: [packages/mermaid-pele/src/mermaid-pele.ts:108](https://github.com/md2pdf/md2pdf/blob/main/packages/mermaid-pele/src/mermaid-pele.ts#L108)
+
+## Properties
+
+### align?
+
+> `optional` **align?**: `"center"` \| `"left"` \| `"right"`
+
+Defined in: [packages/mermaid-pele/src/mermaid-pele.ts:131](https://github.com/md2pdf/md2pdf/blob/main/packages/mermaid-pele/src/mermaid-pele.ts#L131)
+
+Horizontal alignment of the rendered diagram.
+
+#### Default
+
+```ts
+"center"
+```
+
+***
+
+### autoFix?
+
+> `optional` **autoFix?**: `boolean`
+
+Defined in: [packages/mermaid-pele/src/mermaid-pele.ts:113](https://github.com/md2pdf/md2pdf/blob/main/packages/mermaid-pele/src/mermaid-pele.ts#L113)
+
+Whether to automatically attempt best-effort repair of common Mermaid syntax errors.
+
+#### Default
+
+```ts
+true
+```
+
+***
+
+### autoLayout?
+
+> `optional` **autoLayout?**: `AutoLayoutConfig`
+
+Defined in: [packages/mermaid-pele/src/mermaid-pele.ts:143](https://github.com/md2pdf/md2pdf/blob/main/packages/mermaid-pele/src/mermaid-pele.ts#L143)
+
+Adaptive layout / auto-rotation configuration forwarded to `@m2p/image`.
+
+***
+
+### autoRotate?
+
+> `optional` **autoRotate?**: `boolean`
+
+Defined in: [packages/mermaid-pele/src/mermaid-pele.ts:140](https://github.com/md2pdf/md2pdf/blob/main/packages/mermaid-pele/src/mermaid-pele.ts#L140)
+
+Auto-rotate wide diagrams to landscape.
+
+***
+
+### cache?
+
+> `optional` **cache?**: `Record`\<`string`, `Promise`\<`unknown`\>\>
+
+Defined in: [packages/mermaid-pele/src/mermaid-pele.ts:116](https://github.com/md2pdf/md2pdf/blob/main/packages/mermaid-pele/src/mermaid-pele.ts#L116)
+
+In-memory cache object, useful for cache sharing across plugins/tabs.
+
+***
+
+### cacheConfig?
+
+> `optional` **cacheConfig?**: `CacheConfigType`\<[`PeleRenderResult`](PeleRenderResult.mdx) \| `undefined`\>
+
+Defined in: [packages/mermaid-pele/src/mermaid-pele.ts:119](https://github.com/md2pdf/md2pdf/blob/main/packages/mermaid-pele/src/mermaid-pele.ts#L119)
+
+Configure caching.
+
+***
+
+### concurrency?
+
+> `optional` **concurrency?**: `number`
+
+Defined in: [packages/mermaid-pele/src/mermaid-pele.ts:125](https://github.com/md2pdf/md2pdf/blob/main/packages/mermaid-pele/src/mermaid-pele.ts#L125)
+
+Maximum number of Mermaid diagrams rendered concurrently.
+
+#### Default
+
+```ts
+4
+```
+
+***
+
+### debug?
+
+> `optional` **debug?**: `boolean`
+
+Defined in: [packages/mermaid-pele/src/mermaid-pele.ts:128](https://github.com/md2pdf/md2pdf/blob/main/packages/mermaid-pele/src/mermaid-pele.ts#L128)
+
+Enable verbose warning logs during Mermaid syntax recovery attempts.
+
+#### Default
+
+```ts
+false
+```
+
+***
+
+### fallbackMode?
+
+> `optional` **fallbackMode?**: `"code"` \| `"empty"` \| `"error"`
+
+Defined in: [packages/mermaid-pele/src/mermaid-pele.ts:146](https://github.com/md2pdf/md2pdf/blob/main/packages/mermaid-pele/src/mermaid-pele.ts#L146)
+
+Fallback behavior when Mermaid syntax is invalid.
+
+#### Default
+
+```ts
+"code"
+```
+
+***
+
+### fixMermaid?
+
+> `optional` **fixMermaid?**: (`mermaidCode`, `error`) => `string`
+
+Defined in: [packages/mermaid-pele/src/mermaid-pele.ts:110](https://github.com/md2pdf/md2pdf/blob/main/packages/mermaid-pele/src/mermaid-pele.ts#L110)
+
+Optional fixer function to repair invalid Mermaid code before retrying render.
+
+#### Parameters
+
+##### mermaidCode
+
+`string`
+
+##### error
+
+`Error`
+
+#### Returns
+
+`string`
+
+***
+
+### maxAgeMinutes?
+
+> `optional` **maxAgeMinutes?**: `number`
+
+Defined in: [packages/mermaid-pele/src/mermaid-pele.ts:122](https://github.com/md2pdf/md2pdf/blob/main/packages/mermaid-pele/src/mermaid-pele.ts#L122)
+
+Clean up entries older than `maxAgeMinutes`.
+
+#### Default
+
+```ts
+43200 (30 days)
+```
+
+***
+
+### maxHeight?
+
+> `optional` **maxHeight?**: `string` \| `number`
+
+Defined in: [packages/mermaid-pele/src/mermaid-pele.ts:137](https://github.com/md2pdf/md2pdf/blob/main/packages/mermaid-pele/src/mermaid-pele.ts#L137)
+
+Maximum rendered height forwarded to `@m2p/image` / `@m2p/image-node`.
+
+***
+
+### maxWidth?
+
+> `optional` **maxWidth?**: `string` \| `number`
+
+Defined in: [packages/mermaid-pele/src/mermaid-pele.ts:134](https://github.com/md2pdf/md2pdf/blob/main/packages/mermaid-pele/src/mermaid-pele.ts#L134)
+
+Maximum rendered width forwarded to `@m2p/image` / `@m2p/image-node`.
+
+***
+
+### renderOptions?
+
+> `optional` **renderOptions?**: [`PeleRenderOptions`](PeleRenderOptions.mdx)
+
+Defined in: [packages/mermaid-pele/src/mermaid-pele.ts:155](https://github.com/md2pdf/md2pdf/blob/main/packages/mermaid-pele/src/mermaid-pele.ts#L155)
+
+Additional render options forwarded to `pele.render()`.
+
+***
+
+### theme?
+
+> `optional` **theme?**: [`PeleTheme`](../type-aliases/PeleTheme.mdx)
+
+Defined in: [packages/mermaid-pele/src/mermaid-pele.ts:149](https://github.com/md2pdf/md2pdf/blob/main/packages/mermaid-pele/src/mermaid-pele.ts#L149)
+
+Built-in theme preset or custom `PeleThemeColors` object mapped to `--pele-*` CSS variables.
+
+***
+
+### themeVariables?
+
+> `optional` **themeVariables?**: `Record`\<`string`, `string`\>
+
+Defined in: [packages/mermaid-pele/src/mermaid-pele.ts:152](https://github.com/md2pdf/md2pdf/blob/main/packages/mermaid-pele/src/mermaid-pele.ts#L152)
+
+Additional CSS custom property overrides (e.g. `{ "--pele-accent": "#2563eb" }`).

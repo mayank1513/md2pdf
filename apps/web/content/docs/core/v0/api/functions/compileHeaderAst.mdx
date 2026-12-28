@@ -6,9 +6,9 @@
 
 # Function: compileHeaderAst()
 
-> **compileHeaderAst**(`input`, `visitor?`): `string` \| `undefined`
+> **compileHeaderAst**(`input`, `visitor?`, `kind?`, `styleOpt?`): `string` \| `undefined`
 
-Defined in: [packages/core/src/section.ts:109](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/section.ts#L109)
+Defined in: [packages/core/src/section.ts:276](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/section.ts#L276)
 
 Compiles an MDAST Root or \{ default?, first?, even? \} AST options into a Typst header/footer directive.
 Directly symmetrical to md2docx headerAst and footerAst.
@@ -40,6 +40,14 @@ Directly symmetrical to md2docx headerAst and footerAst.
 #### visit
 
 (`node`) => `string`
+
+### kind?
+
+`"header"` \| `"footer"` = `"header"`
+
+### styleOpt?
+
+`false` \| [`HeaderFooterStyleOptions`](../interfaces/HeaderFooterStyleOptions.mdx)
 
 ## Returns
 

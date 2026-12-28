@@ -6,7 +6,7 @@
 
 # Interface: IFontOptions
 
-Defined in: [packages/core/src/types.ts:130](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L130)
+Defined in: [packages/core/src/types.ts:206](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L206)
 
 ## Properties
 
@@ -14,7 +14,7 @@ Defined in: [packages/core/src/types.ts:130](https://github.com/md2pdf/md2pdf/bl
 
 > `optional` **assets?**: `false` \| (`"text"` \| `"cjk"` \| `"emoji"`)[]
 
-Defined in: [packages/core/src/types.ts:143](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L143)
+Defined in: [packages/core/src/types.ts:219](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L219)
 
 Remote Typst font asset bundles to preload in browser environments (e.g. `["text"]` for math/serif/mono, `["text", "emoji"]`).
 Defaults to `["text"]` in browsers and `false` in Node.js (to avoid network requests).
@@ -25,7 +25,7 @@ Defaults to `["text"]` in browsers and `false` in Node.js (to avoid network requ
 
 > `optional` **data?**: `Uint8Array`\<`ArrayBufferLike`\>[]
 
-Defined in: [packages/core/src/types.ts:138](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L138)
+Defined in: [packages/core/src/types.ts:214](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L214)
 
 Raw font bytes to preload into the WASM compiler (offline support)
 
@@ -35,7 +35,7 @@ Raw font bytes to preload into the WASM compiler (offline support)
 
 > `optional` **family?**: `string`
 
-Defined in: [packages/core/src/types.ts:132](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L132)
+Defined in: [packages/core/src/types.ts:208](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L208)
 
 Font family name, e.g. "Arial" or "Liberation Sans"
 
@@ -45,7 +45,7 @@ Font family name, e.g. "Arial" or "Liberation Sans"
 
 > `optional` **monoFamily?**: `string`
 
-Defined in: [packages/core/src/types.ts:134](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L134)
+Defined in: [packages/core/src/types.ts:210](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L210)
 
 Monospace font family for code blocks, e.g. "Consolas"
 
@@ -55,6 +55,6 @@ Monospace font family for code blocks, e.g. "Consolas"
 
 > `optional` **size?**: `string`
 
-Defined in: [packages/core/src/types.ts:136](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L136)
+Defined in: [packages/core/src/types.ts:212](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L212)
 
 Default font size, e.g. "10.5pt"

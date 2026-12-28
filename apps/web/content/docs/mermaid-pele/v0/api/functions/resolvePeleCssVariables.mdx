@@ -1,0 +1,28 @@
+[**@m2p/mermaid-pele**](../index.mdx)
+
+***
+
+[@m2p/mermaid-pele](../index.mdx) / resolvePeleCssVariables
+
+# Function: resolvePeleCssVariables()
+
+> **resolvePeleCssVariables**(`svg`, `cssVariables?`): `string`
+
+Defined in: [packages/mermaid-pele/src/mermaid-pele.ts:276](https://github.com/md2pdf/md2pdf/blob/main/packages/mermaid-pele/src/mermaid-pele.ts#L276)
+
+Resolves CSS custom properties (`var(--name, fallback)`) inside SVG tag attributes
+for `pele` output so Typst, `sharp`, and `OffscreenCanvas` render colors accurately.
+
+## Parameters
+
+### svg
+
+`string`
+
+### cssVariables?
+
+`Record`\<`string`, `string`\>
+
+## Returns
+
+`string`

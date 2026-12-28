@@ -1,0 +1,109 @@
+[**mdast2pdf**](../index.mdx)
+
+***
+
+[mdast2pdf](../index.mdx) / HeaderFooterStyleOptions
+
+# Interface: HeaderFooterStyleOptions
+
+Defined in: [packages/core/src/types.ts:87](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L87)
+
+Visual styling options for section headers and footers (mirrors `@m2d/core` `HeaderFooterStyleOptions`).
+
+## Properties
+
+### borderColor?
+
+> `optional` **borderColor?**: `string` \| `false`
+
+Defined in: [packages/core/src/types.ts:89](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L89)
+
+Border color hex string (e.g. `"#e2e8f0"`), or `false` to disable the divider line.
+
+#### Default
+
+`"#e2e8f0"`
+
+***
+
+### borderWidth?
+
+> `optional` **borderWidth?**: `number` \| [`TypstLength`](../type-aliases/TypstLength.mdx)
+
+Defined in: [packages/core/src/types.ts:91](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L91)
+
+Border thickness in Typst points (or Word eighths-of-a-point if \> 2 when mirrored).
+
+#### Default
+
+`0.5`
+
+***
+
+### fontSize?
+
+> `optional` **fontSize?**: `number` \| [`TypstLength`](../type-aliases/TypstLength.mdx)
+
+Defined in: [packages/core/src/types.ts:95](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L95)
+
+Font size for header/footer text.
+
+#### Default
+
+`"9pt"`
+
+***
+
+### padding?
+
+> `optional` **padding?**: `number` \| [`TypstLength`](../type-aliases/TypstLength.mdx)
+
+Defined in: [packages/core/src/types.ts:93](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L93)
+
+Padding between header/footer text and its divider line.
+
+#### Default
+
+`"6pt"`
+
+***
+
+### rtl?
+
+> `optional` **rtl?**: `boolean`
+
+Defined in: [packages/core/src/types.ts:101](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L101)
+
+Enable right-to-left direction on header/footer content.
+
+#### Default
+
+`false`
+
+***
+
+### textColor?
+
+> `optional` **textColor?**: `string`
+
+Defined in: [packages/core/src/types.ts:97](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L97)
+
+Text color for header/footer text.
+
+#### Default
+
+`"#475569"`
+
+***
+
+### underlineLinks?
+
+> `optional` **underlineLinks?**: `boolean`
+
+Defined in: [packages/core/src/types.ts:99](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L99)
+
+Whether links in header/footer should be underlined.
+
+#### Default
+
+`true`

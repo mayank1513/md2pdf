@@ -49,11 +49,16 @@ Choose whichever header/footer method fits your needs (`headerAst` / `footerAst`
 
 - **Plugin Preprocessing:** Images, links, and formatting inside `headerAst` / `footerAst` are preprocessed automatically into `shadowFiles`.
 - **Dynamic Page Numbers (`%page%` / `%pages%`):** Automatically expanded into `#context counter(page).display()` and `#context counter(page).final().first()`.
-- **Flexible Alignment (`\t`):** Tab characters (`\t`) in header/footer strings expand to Typst `#h(1fr)` for clean left/right or left/center/right alignment:
+- **Flexible Alignment (`\t`):** Tab characters (`\t`) in header/footer strings expand to Typst `#h(1fr)` for clean left/right or left/center/right alignment.
+- **Header/Footer Styling (`headerStyle` / `footerStyle`):** Customize divider `borderColor` (or `false` to disable), `borderWidth`, `padding`, `fontSize`, `textColor`, and `underlineLinks` (or pass `false` to emit unstyled markup).
+- **Table of Contents (`toc`) & `thematicBreak`:** Pass `toc: true` or `toc: \{ title, depth, indent \}` (or use `<!-- toc -->`) to emit a native Typst `#outline(...)`, and set `thematicBreak` to `"hr"` (default), `"pageBreak"`, or `"sectionBreak"`.
 
 ```ts
 await toPdf(mdast, pdfProps, {
   headerAst: parseMarkdown("![Logo](https://example.com/logo.png)\t**Architecture Spec**"),
   footerAst: parseMarkdown("with 💖 by [Mayank Kumar Chaudhari](https://mayankchaudhari.com)\tPage %page% of %pages%"),
+  headerStyle: { borderColor: "#e2e8f0", borderWidth: 0.5, padding: "6pt" },
+  toc: { title: "Table of Contents", depth: 3 },
+  thematicBreak: "hr",
 });
 ```

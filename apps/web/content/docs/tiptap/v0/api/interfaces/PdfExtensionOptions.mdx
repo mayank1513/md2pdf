@@ -6,7 +6,7 @@
 
 # Interface: PdfExtensionOptions
 
-Defined in: [tiptap.ts:64](https://github.com/md2pdf/md2pdf/blob/main/packages/tiptap/src/tiptap.ts#L64)
+Defined in: [tiptap.ts:70](https://github.com/md2pdf/md2pdf/blob/main/packages/tiptap/src/tiptap.ts#L70)
 
 Configuration options for the Tiptap `PdfExtension`.
 
@@ -20,7 +20,7 @@ Configuration options for the Tiptap `PdfExtension`.
 
 > `optional` **defaultFilename?**: `string`
 
-Defined in: [tiptap.ts:69](https://github.com/md2pdf/md2pdf/blob/main/packages/tiptap/src/tiptap.ts#L69)
+Defined in: [tiptap.ts:75](https://github.com/md2pdf/md2pdf/blob/main/packages/tiptap/src/tiptap.ts#L75)
 
 Default filename for downloaded PDF files.
 
@@ -86,11 +86,31 @@ Document metadata, typography, font bytes, and WASM loader options.
 
 ***
 
+### preferMarkdown?
+
+> `optional` **preferMarkdown?**: `boolean`
+
+Defined in: [tiptap.ts:64](https://github.com/md2pdf/md2pdf/blob/main/packages/tiptap/src/tiptap.ts#L64)
+
+When `true`, extract Markdown content (with preserved frontmatter) instead of converting `JSONContent` directly.
+
+#### Default
+
+```ts
+false
+```
+
+#### Inherited from
+
+[`PdfExportOptions`](PdfExportOptions.mdx).[`preferMarkdown`](PdfExportOptions.mdx#prefermarkdown)
+
+***
+
 ### preserveFrontmatter?
 
 > `optional` **preserveFrontmatter?**: `boolean`
 
-Defined in: [tiptap.ts:75](https://github.com/md2pdf/md2pdf/blob/main/packages/tiptap/src/tiptap.ts#L75)
+Defined in: [tiptap.ts:81](https://github.com/md2pdf/md2pdf/blob/main/packages/tiptap/src/tiptap.ts#L81)
 
 Automatically preserve YAML/TOML frontmatter delimiters outside ProseMirror canvas.
 

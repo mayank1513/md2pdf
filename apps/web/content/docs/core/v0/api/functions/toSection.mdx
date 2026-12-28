@@ -6,9 +6,9 @@
 
 # Function: toSection()
 
-> **toSection**(`node`, `props?`, `pdfProps?`, `sharedPlugins?`, `externalDefinitions?`, `externalFootnoteDefinitions?`, `emittedFootnotes?`, `externalHeadingAnchors?`): `Promise`\<`string`\>
+> **toSection**(`node`, `props?`, `pdfProps?`, `sharedPlugins?`, `externalDefinitions?`, `externalFootnoteDefinitions?`, `emittedFootnotes?`, `externalHeadingAnchors?`, `isContinuous?`): `Promise`\<`string`\>
 
-Defined in: [packages/core/src/section.ts:240](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/section.ts#L240)
+Defined in: [packages/core/src/section.ts:424](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/section.ts#L424)
 
 Converts a single MDAST tree into a Typst document section.
 
@@ -53,6 +53,10 @@ Document-level plugins inherited by this section.
 ### externalHeadingAnchors?
 
 `HeadingAnchors`
+
+### isContinuous?
+
+`boolean` = `false`
 
 ## Returns
 

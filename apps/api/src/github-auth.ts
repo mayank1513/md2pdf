@@ -39,7 +39,7 @@ export const loadGitHubAuthConfig = (): GitHubAuthConfig => {
       .filter(Boolean),
     authSecret: process.env.API_AUTH_SECRET,
     frontendUrl: (
-      process.env.FRONTEND_URL || "https://md2pdf.mayankchaudhari.com"
+      process.env.FRONTEND_URL || "https://md2pdf.js.org"
     ).replace(/\/$/, ""),
     tokenTtlSec: Number.parseInt(process.env.API_AUTH_TTL_SEC || "86400", 10),
     sponsorCacheTtlMs: Number.parseInt(

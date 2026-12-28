@@ -17,16 +17,17 @@ import {
   signAuthToken,
   verifyAuthToken,
   verifyOAuthState,
-} from "./github-auth";
+} from "./github-auth.js";
 import {
   checkRateLimit,
   loadRateLimitConfig,
   QueueFullError,
   RenderQueue,
   resolveSponsorId,
-} from "./rate-limit";
+} from "./rate-limit.js";
 
 const DEFAULT_ORIGINS = [
+  "https://md2pdf.js.org",
   "https://md2pdf.mayankchaudhari.com",
   "http://localhost:3000",
   "http://localhost:3001",
@@ -119,6 +120,7 @@ app.use(
     origin: allowedOrigins,
     allowMethods: ["GET", "POST", "OPTIONS"],
     allowHeaders: ["Content-Type", "Authorization"],
+    maxAge: 86400,
     exposeHeaders: [
       "X-Render-Time",
       "X-Render-Queue-Wait",

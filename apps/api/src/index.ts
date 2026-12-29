@@ -51,8 +51,14 @@ interface PdfRequestBody {
   enabledPlugins?: Record<string, boolean>;
 }
 
+const TYPST_WASM_URLS = [
+  "https://cdn.jsdelivr.net/npm/@myriaddreamin/typst-ts-web-compiler@0.7.0/pkg/typst_ts_web_compiler_bg.wasm",
+  "https://raw.githubusercontent.com/md2pdf/md2pdf/main/typst_ts_web_compiler_bg.wasm",
+];
+
 let cachedFontBuffers: Uint8Array[] | null = null;
 let cachedLogoBytes: Uint8Array | null | undefined;
+let cachedTypstWasmModule: Promise<WebAssembly.Module> | null = null;
 
 /**
  * Resolves the first existing file path from a list of candidate locations.
@@ -100,6 +106,72 @@ function getLogoBytes(): Uint8Array | null {
   ]);
   cachedLogoBytes = logoPath ? new Uint8Array(fs.readFileSync(logoPath)) : null;
   return cachedLogoBytes;
+}
+
+/**
+ * Loads and caches the Typst WebAssembly compiler module.
+ * Reads from local disk when present, otherwise fetches from CDN to avoid
+ * Vercel serverless ENOENT when @vercel/nft omits the .wasm binary.
+ */
+function getTypstWasmModule(): Promise<WebAssembly.Module> {
+  if (cachedTypstWasmModule) return cachedTypstWasmModule;
+
+  cachedTypstWasmModule = (async () => {
+    const cwd = process.cwd();
+    const localWasm = resolveAssetPath([
+      path.join(cwd, "typst_ts_web_compiler_bg.wasm"),
+      path.join(cwd, "..", "..", "typst_ts_web_compiler_bg.wasm"),
+      path.join(
+        cwd,
+        "node_modules",
+        "@myriaddreamin",
+        "typst-ts-web-compiler",
+        "pkg",
+        "typst_ts_web_compiler_bg.wasm",
+      ),
+      path.join(
+        cwd,
+        "..",
+        "..",
+        "node_modules",
+        ".pnpm",
+        "@myriaddreamin+typst-ts-web-compiler@0.7.0",
+        "node_modules",
+        "@myriaddreamin",
+        "typst-ts-web-compiler",
+        "pkg",
+        "typst_ts_web_compiler_bg.wasm",
+      ),
+    ]);
+
+    if (localWasm) {
+      const bytes = fs.readFileSync(localWasm);
+      return await WebAssembly.compile(bytes);
+    }
+
+    let lastError: unknown;
+    for (const url of TYPST_WASM_URLS) {
+      try {
+        const res = await fetch(url);
+        if (!res.ok) {
+          lastError = new Error(`HTTP ${res.status} fetching ${url}`);
+          continue;
+        }
+        const bytes = await res.arrayBuffer();
+        return await WebAssembly.compile(bytes);
+      } catch (err) {
+        lastError = err;
+      }
+    }
+    throw new Error(
+      `Failed to load Typst WASM module from local disk or CDN: ${String(lastError)}`,
+    );
+  })().catch((err) => {
+    cachedTypstWasmModule = null;
+    throw err;
+  });
+
+  return cachedTypstWasmModule;
 }
 
 type AppEnv = {
@@ -372,6 +444,7 @@ app.post("/api/convert", async (c) => {
           ...(typography ? { typography } : {}),
           ...(headings ? { headings } : {}),
           shadowFiles,
+          getModule: getTypstWasmModule,
         },
         {
           paper,
